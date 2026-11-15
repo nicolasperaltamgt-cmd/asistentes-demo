@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Asistente de WhatsApp para negocios: responde consultas, agenda turnos y toma pedidos a toda hora.">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>elchepibe · Asistentes de WhatsApp para negocios</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: the stage is the page. A phone playing the chat sits next to the business-side panel that fills in as the
+   conversation advances (timeline + ticket). Hero copy to the left on wide screens, above on narrow ones.
+   Each rubro tints the page with its own accent. */
+:root {
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --fg: #131722;
+  --muted: #5a6273;
+  --line: #e0e3ea;
+  --on-accent: #ffffff;
+  --c-consultorio: #0a7a82;
+  --c-barberia: #a4521a;
+  --c-gastronomia: #c2311f;
+  --c-inmobiliaria: #2646c4;
+  --c-ropa: #a3246f;
+  --chat-bg: #e9e4da;
+  --bubble-in: #ffffff;
+  --bubble-out: #d9f7d0;
+  --phone: #10141b;
+  --ok: #17824d;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0f15; --surface: #151923; --surface-2: #1a1f2b; --fg: #e9ebf1; --muted: #9aa2b3; --line: #272d3b;
+    --on-accent: #0b0e13;
+    --c-consultorio: #4fd0d6; --c-barberia: #f0a25c; --c-gastronomia: #ff8068; --c-inmobiliaria: #8fa7ff; --c-ropa: #f08cc4;
+    --chat-bg: #0a0d12; --bubble-in: #1c222d; --bubble-out: #1d5540; --phone: #05070a; --ok: #56d391;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c0f15; --surface: #151923; --surface-2: #1a1f2b; --fg: #e9ebf1; --muted: #9aa2b3; --line: #272d3b;
+  --on-accent: #0b0e13;
+  --c-consultorio: #4fd0d6; --c-barberia: #f0a25c; --c-gastronomia: #ff8068; --c-inmobiliaria: #8fa7ff; --c-ropa: #f08cc4;
+  --chat-bg: #0a0d12; --bubble-in: #1c222d; --bubble-out: #1d5540; --phone: #05070a; --ok: #56d391;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  --accent: var(--c-consultorio);
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 56px;
+}
+body[data-rubro="barberia"] { --accent: var(--c-barberia); }
+body[data-rubro="gastronomia"] { --accent: var(--c-gastronomia); }
+body[data-rubro="inmobiliaria"] { --accent: var(--c-inmobiliaria); }
+body[data-rubro="ropa"] { --accent: var(--c-ropa); }
+.wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 56px; }
+button { font-family: inherit; }
+button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Top bar */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 1.15rem var(--font-display); letter-spacing: -0.01em; user-select: none; }
+.brand i { width: 26px; height: 26px; border-radius: 8px 8px 8px 2px; background: var(--accent); transition: background 0.3s; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 5px; }
+.tab { font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* Hero */
+.hero { display: grid; gap: 36px; align-items: center; }
+@media (min-width: 1100px) { .hero { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; } }
+.copy { display: grid; gap: 18px; min-width: 0; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 800 clamp(2.1rem, 5vw, 3.5rem)/1.02 var(--font-display); letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+.lead { font-size: 1.1rem; color: var(--muted); margin: 0; max-width: 52ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { font-weight: 600; font-size: 15px; padding: 11px 18px; border-radius: 12px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.small { font-size: 13px; padding: 7px 12px; border-radius: 10px; }
+.fine { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* Stage */
+.stage { display: grid; grid-template-columns: auto minmax(0, 310px); gap: 20px; align-items: center; justify-content: center; }
+@media (max-width: 700px) { .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.phone {
+  width: min(100%, 330px); height: 620px; border-radius: 38px; border: 10px solid var(--phone); outline: 1px solid var(--line);
+  background: var(--chat-bg); display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--accent) 45%, transparent), 0 12px 28px rgba(10, 14, 22, 0.16);
+}
+.chat-head { background: var(--accent); color: var(--on-accent); display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; transition: background 0.3s; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--on-accent) 20%, transparent); display: grid; place-items: center; font: 800 14px var(--font-display); flex: none; }
+.chat-head .name { font-weight: 700; font-size: 15px; line-height: 1.2; }
+.chat-head .status { font-size: 12px; opacity: 0.85; }
+.msgs { flex: 1; overflow-y: auto; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+.day { align-self: center; font-size: 11px; background: var(--surface); color: var(--muted); padding: 3px 10px; border-radius: 8px; margin-bottom: 6px; }
+.b { max-width: 84%; padding: 7px 10px 19px; border-radius: 12px; font-size: 14px; line-height: 1.4; white-space: pre-line; position: relative; color: var(--fg); box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.12); animation: pop 0.2s ease-out; }
+.b .t { position: absolute; right: 9px; bottom: 3px; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.b.in { align-self: flex-start; background: var(--bubble-in); border-top-left-radius: 3px; }
+.b.out { align-self: flex-end; background: var(--bubble-out); border-top-right-radius: 3px; }
+.typing { align-self: flex-start; background: var(--bubble-in); border-radius: 12px; padding: 11px 14px; display: flex; gap: 4px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+.composer { display: flex; gap: 8px; padding: 8px; align-items: flex-end; }
+.composer .field { flex: 1; min-width: 0; background: var(--surface); color: var(--fg); border-radius: 20px; padding: 9px 14px; font-size: 14px; line-height: 1.35; min-height: 38px; max-height: 76px; overflow: hidden; }
+.composer .field.empty { color: var(--muted); }
+.send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); flex: none; cursor: pointer; display: grid; place-items: center; font-size: 16px; }
+.send.pulse { animation: pulse 1.1s infinite; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow: 0 0 0 9px transparent; } }
+
+/* Business panel */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 14px; width: 100%; max-width: 330px; align-content: start; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.panel-head b { font: 800 1rem var(--font-display); }
+.live { font-size: 12px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; min-height: 150px; align-content: start; }
+.events li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; font-size: 13.5px; line-height: 1.35; animation: pop 0.25s ease-out; }
+.events time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.events .wait { grid-template-columns: minmax(0, 1fr); color: var(--muted); }
+.ticket { border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: 12px; padding: 14px; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); display: grid; gap: 10px; animation: pop 0.35s ease-out; }
+.ticket h3 { margin: 0; font: 800 0.95rem var(--font-display); color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.ticket h3::before { content: "✓"; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 12px var(--font-body); flex: none; }
+.ticket dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font: 12.5px/1.4 var(--font-mono); }
+.ticket dt { color: var(--muted); }
+.ticket dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.ticket .foot { font-size: 12.5px; color: var(--muted); margin: 0; }
+.stage-ctl { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; margin-top: 16px; }
+.stage-ctl label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.stage-ctl select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.hint { text-align: center; font-size: 13px; font-weight: 600; color: var(--accent); margin: 10px 0 0; }
+
+/* Sections */
+section h2 { font: 800 clamp(1.5rem, 3vw, 2rem)/1.1 var(--font-display); letter-spacing: -0.02em; margin: 0 0 22px; text-wrap: balance; }
+.caps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.cap { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0; }
+.cap h3 { margin: 0 0 6px; font: 800 1.05rem var(--font-display); }
+.cap p { margin: 0; color: var(--muted); font-size: 15px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; counter-reset: s; }
+.steps li { counter-increment: s; min-width: 0; }
+.steps li::before { content: counter(s); font: 800 2.4rem/1 var(--font-display); color: var(--accent); display: block; margin-bottom: 8px; }
+.steps h3 { margin: 0 0 4px; font: 800 1.05rem var(--font-display); }
+.steps p { margin: 0; color: var(--muted); font-size: 15px; }
+.faq { display: grid; gap: 8px; max-width: 760px; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+.faq summary { font-weight: 700; cursor: pointer; }
+.faq p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.close { background: var(--accent); color: var(--on-accent); border-radius: 24px; padding: clamp(28px, 5vw, 48px); display: grid; gap: 8px; transition: background 0.3s; }
+.close h2 { margin: 0; }
+.close p { margin: 0; font-size: 1.05rem; max-width: 56ch; opacity: 0.92; }
+
+/* Presentation mode: only the stage */
+body.show .top, body.show .copy, body.show section, body.show .hide-show { display: none; }
+body.show .hero { grid-template-columns: minmax(0, 1fr); }
+body.show .wrap { gap: 0; }
+
+@media (prefers-reduced-motion: reduce) { .b, .events li, .ticket, .typing span, .send.pulse { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand" id="brand"><i></i>elchepibe</div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+
+  <div class="hero">
+    <div class="copy">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="headline"></h1>
+      <p class="lead" id="lead"></p>
+      <div class="actions">
+        <button class="btn primary" type="button" data-act="play">▶ Ver la demo</button>
+        <button class="btn" type="button" data-act="manual">Probar paso a paso</button>
+      </div>
+      <p class="fine">Simulación con datos de ejemplo. Se configura con los precios, horarios y el tono de tu negocio.</p>
+    </div>
+
+    <div>
+      <div class="stage">
+        <div class="phone" aria-label="Simulación de chat con el asistente">
+          <div class="chat-head">
+            <div class="avatar" id="avatar"></div>
+            <div>
+              <div class="name" id="bizName"></div>
+              <div class="status" id="status">en línea</div>
+            </div>
+          </div>
+          <div class="msgs" id="msgs"></div>
+          <div class="composer">
+            <div class="field empty" id="field">Mensaje</div>
+            <button class="send" id="send" type="button" aria-label="Enviar mensaje">➤</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><b>Del lado del negocio</b><span class="live">en vivo</span></div>
+          <ul class="events" id="events"></ul>
+          <div class="ticket" id="ticket" hidden>
+            <h3 id="ticketTitle"></h3>
+            <dl id="ticketRows"></dl>
+            <p class="foot" id="ticketFoot"></p>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="hint" hidden>Tocá ➤ o apretá Enter para enviar el mensaje del cliente</p>
+      <div class="stage-ctl">
+        <button class="btn small" type="button" data-act="play">▶ Reproducir</button>
+        <button class="btn small" type="button" data-act="manual">Paso a paso</button>
+        <button class="btn small" type="button" id="showBtn">Modo presentación</button>
+        <label class="hide-show" for="speedSel">Velocidad
+          <select id="speedSel">
+            <option value="1.4">Lenta</option>
+            <option value="1" selected>Normal</option>
+            <option value="0.6">Rápida</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2 id="capsTitle"></h2>
+    <div class="caps" id="caps"></div>
+  </section>
+
+  <section>
+    <h2>Cómo se pone en marcha</h2>
+    <ol class="steps">
+      <li><h3>Nos pasás tus datos</h3><p>Precios, horarios, servicios y las preguntas que más te hacen. Con eso alcanza para empezar.</p></li>
+      <li><h3>Lo probás antes de publicarlo</h3><p>Le escribís como si fueras un cliente y ajustamos las respuestas hasta que hable como tu negocio.</p></li>
+      <li><h3>Queda atendiendo en tu WhatsApp</h3><p>Responde a toda hora. Vos ves cada conversación y podés tomar el chat cuando quieras.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq">
+      <details><summary>¿Qué pasa si le preguntan algo que no sabe?</summary><p>No inventa. Avisa que lo consulta con el equipo, toma el nombre y el teléfono, y te deja la conversación para que la sigas vos.</p></details>
+      <details><summary>¿Puedo atender yo cuando quiera?</summary><p>Sí. Ves todas las conversaciones y podés tomar cualquier chat en el momento.</p></details>
+      <details><summary>¿Y si cambio precios u horarios?</summary><p>Nos avisás y lo actualizamos. El asistente responde siempre con la última información cargada.</p></details>
+      <details><summary>¿Funciona con el WhatsApp de mi negocio?</summary><p>Se conecta al WhatsApp del negocio a través de WhatsApp Business. La conexión la vemos juntos durante la instalación.</p></details>
+    </div>
+  </section>
+
+  <section class="close">
+    <h2>¿Lo probamos con los datos de tu negocio?</h2>
+    <p>Lo dejamos funcionando en pocos días y lo usás un mes para ver cuántas consultas resuelve solo.</p>
+    <p><strong>Martín Gleiser · elchepibe</strong></p>
+  </section>
+</div>
+
+<script>
+const RUBROS = {
+  consultorio: {
+    label: "Consultorios", name: "Sonrisa Norte · Odontología", initials: "SN", start: 22 * 60 + 17,
+    headline: "Tu consultorio contesta y agenda turnos a cualquier hora",
+    lead: "Un asistente en el WhatsApp del consultorio que responde precios y obras sociales, ofrece horarios y deja el turno confirmado. Aunque sean las diez de la noche.",
+    capsTitle: "Lo que resuelve en un consultorio",
+    caps: [
+      ["Responde al instante", "Precios, duración de los tratamientos y obras sociales, sin que el paciente espere a que alguien se desocupe."],
+      ["Agenda el turno completo", "Ofrece horarios concretos, toma nombre y cobertura, y confirma con día, hora, profesional y dirección."],
+      ["Manda recordatorios", "Avisa el día anterior y permite cancelar por el mismo chat, así el horario se puede volver a ofrecer."],
+      ["Sabe cuándo derivar", "No da diagnósticos. Ante una urgencia o una duda médica, pasa el caso a una persona del equipo."]
+    ],
+    chat: [
+      ["c", "Hola! quería saber cuánto sale una limpieza", "Entró una consulta con el consultorio cerrado"],
+      ["b", "¡Hola! 😊 Soy el asistente de Sonrisa Norte.\nLa limpieza con control cuesta $45.000 y dura unos 40 minutos. ¿Querés que te reserve un turno?", "Respondió precio y duración en segundos"],
+      ["c", "Sí, tenés algo esta semana a la tarde?"],
+      ["b", "Tengo estos horarios:\n• Miércoles 17:00\n• Jueves 18:30\n• Viernes 16:00\n¿Cuál te queda mejor?", "Ofreció 3 horarios libres de la agenda"],
+      ["c", "El jueves"],
+      ["b", "Perfecto. Para confirmarlo necesito tu nombre completo y si tenés obra social.", "Pidió nombre y cobertura"],
+      ["c", "Martina López, tengo OSDE"],
+      ["b", "Listo, Martina ✅\nTurno confirmado: jueves 18:30 con la Dra. Paula Ríos.\n📍 Av. Cabildo 2150, 3° B\nTe mando un recordatorio el día anterior. Si necesitás cancelar, avisame por acá.", "Turno confirmado"]
+    ],
+    result: { title: "Nuevo turno agendado", rows: [["Paciente", "Martina López"], ["Tratamiento", "Limpieza con control"], ["Día y hora", "Jueves 18:30"], ["Profesional", "Dra. Paula Ríos"], ["Cobertura", "OSDE"]], foot: "Recordatorio programado para el miércoles." },
+  },
+  barberia: {
+    label: "Barberías", name: "Filo Barber", initials: "FB", start: 15 * 60 + 8,
+    headline: "Seguí cortando. Los turnos se anotan solos.",
+    lead: "Un asistente en el WhatsApp de la barbería que muestra los horarios libres, anota el turno con cada barbero y pide la seña, mientras vos atendés el sillón.",
+    capsTitle: "Lo que resuelve en una barbería o peluquería",
+    caps: [
+      ["Contesta mientras trabajás", "El cliente recibe respuesta al toque y no se va a preguntar a otro local."],
+      ["Turnos por profesional", "Muestra los horarios libres de cada barbero y anota servicio, día y hora."],
+      ["Pide la seña", "Pasa el alias, espera el comprobante y deja el turno reservado. Menos clientes que no aparecen."],
+      ["Avisa las reglas", "Tolerancia, cancelaciones y precios, dichos siempre igual y sin discusiones."]
+    ],
+    chat: [
+      ["c", "buenas, tenés turno hoy?", "Entró una consulta por turnos"],
+      ["b", "¡Buenas! 💈 Hoy quedan:\n• 17:30 con Nico\n• 19:00 con Lucas\n¿Qué te querés hacer?", "Mostró los horarios libres de hoy"],
+      ["c", "corte y barba"],
+      ["b", "Corte + barba sale $18.000 y dura 45 min.\n¿Te anoto a las 17:30 con Nico o a las 19:00 con Lucas?", "Informó precio y duración"],
+      ["c", "19 con lucas, soy Bruno"],
+      ["b", "Hecho, Bruno ✅ Hoy 19:00 con Lucas, corte + barba.\n📍 Thames 1420, Palermo\nSi llegás más de 10 min tarde el turno se libera. ¿Te paso el alias para la seña?", "Turno anotado en la agenda de Lucas"],
+      ["c", "dale"],
+      ["b", "Alias: FILO.BARBER.EJEMPLO\nSeña: $5.000\nMandame el comprobante por acá y queda reservado. ¡Nos vemos a las 19!", "Pidió la seña"]
+    ],
+    result: { title: "Nuevo turno · seña pendiente", rows: [["Cliente", "Bruno"], ["Servicio", "Corte + barba"], ["Día y hora", "Hoy 19:00"], ["Barbero", "Lucas"], ["Seña", "$5.000"]], foot: "Esperando el comprobante para confirmar." },
+  },
+  gastronomia: {
+    label: "Locales de comida", name: "La Esquina Pizzas", initials: "LE", start: 20 * 60 + 31,
+    headline: "Ningún pedido sin contestar, ni en hora pico",
+    lead: "Un asistente en el WhatsApp del local que toma el pedido completo, calcula el total con envío y manda la comanda lista a la cocina.",
+    capsTitle: "Lo que resuelve en un local de comida",
+    caps: [
+      ["Atiende todos los chats a la vez", "Un viernes a las nueve de la noche responde a cada cliente sin demoras."],
+      ["Toma el pedido completo", "Ítems, dirección, teléfono y medio de pago, con el total calculado y el envío incluido."],
+      ["Ofrece un agregado", "Sugiere una bebida, un postre o la promo del día una sola vez, sin insistir."],
+      ["Entrega la comanda lista", "A la cocina le llega el pedido ordenado, sin tener que leer la conversación."]
+    ],
+    chat: [
+      ["c", "hola hacen envíos a villa urquiza?", "Entró una consulta por envíos"],
+      ["b", "¡Hola! 🍕 Sí, llegamos a Villa Urquiza.\nEl envío cuesta $2.500 y tarda entre 35 y 45 min. ¿Qué te gustaría pedir?", "Confirmó zona, costo y demora"],
+      ["c", "una muzza grande y una fugazzeta rellena"],
+      ["b", "Anotado:\n• Muzzarella grande: $14.000\n• Fugazzeta rellena grande: $17.500\n• Envío: $2.500\nTotal: $34.000\n¿Querés sumar bebida? La gaseosa de 1,5 L sale $3.500.", "Armó el pedido y ofreció una bebida"],
+      ["c", "no gracias. pago en efectivo"],
+      ["b", "Perfecto. Pasame la dirección exacta y un teléfono de contacto.", "Pidió dirección y teléfono"],
+      ["c", "Triunvirato 4321, depto 2A. 11 5555 0000"],
+      ["b", "¡Pedido confirmado! ✅\nLlega entre las 21:10 y las 21:20.\nPagás $34.000 en efectivo. Si necesitás cambio, avisame de cuánto es el billete.", "Pedido confirmado y enviado a cocina"]
+    ],
+    result: { title: "Nueva comanda", rows: [["1× Muzzarella grande", "$14.000"], ["1× Fugazzeta rellena", "$17.500"], ["Envío", "$2.500"], ["TOTAL", "$34.000"], ["Pago", "Efectivo"]], foot: "Entrega: Triunvirato 4321, 2A · 21:10 a 21:20" },
+  },
+  ropa: {
+    label: "Tiendas de ropa", name: "Trama Indumentaria", initials: "TI", start: 23 * 60 + 5,
+    headline: "Que ningún “¿tenés talle?” se quede sin respuesta",
+    lead: "Un asistente en el WhatsApp de tu tienda que responde stock, talles, precios y envíos, y deja el pedido armado con los datos del cliente.",
+    capsTitle: "Lo que resuelve en una tienda de ropa",
+    caps: [
+      ["Responde stock y talles", "Dice si hay talle y color, cuánto sale y qué descuento tiene por transferencia."],
+      ["Cierra la venta en el chat", "Toma los datos de envío, arma el total y pasa el alias para pagar."],
+      ["Explica envíos y cambios", "Costos, plazos y política de cambios, sin que tengas que escribirlo cada vez."],
+      ["Aguanta la avalancha", "Cuando subís una historia y entran cuarenta mensajes juntos, contesta todos."]
+    ],
+    chat: [
+      ["c", "hola! tienen el jean wide leg negro en talle 40?", "Entró una consulta por stock"],
+      ["b", "¡Hola! 👖 Sí, el jean wide leg negro está en talle 40.\nSale $62.000, o $55.800 por transferencia (10% off).\n¿Querés que te lo reserve?", "Respondió stock, talle y precio"],
+      ["c", "si! hacen envíos a córdoba?"],
+      ["b", "Sí, enviamos a todo el país por correo.\nA Córdoba capital cuesta $6.500 y llega en 3 a 5 días hábiles. El cambio de talle es sin cargo dentro de los 15 días.\n¿Cómo preferís pagar?", "Informó envío y política de cambios"],
+      ["c", "transferencia"],
+      ["b", "Genial. Pasame nombre completo, dirección y código postal para el envío.", "Pidió los datos de envío"],
+      ["c", "Camila Suárez, Av. Colón 1250 5°C, CP 5000"],
+      ["b", "¡Listo, Camila! ✅\n• Jean wide leg negro T40: $55.800\n• Envío a Córdoba: $6.500\nTotal: $62.300\nAlias: TRAMA.INDUMENTARIA.EJEMPLO\nMandame el comprobante y mañana a primera hora lo despachamos.", "Pedido armado y stock reservado"]
+    ],
+    result: { title: "Nuevo pedido · pago pendiente", rows: [["Clienta", "Camila Suárez"], ["Jean wide leg negro T40", "$55.800"], ["Envío a Córdoba", "$6.500"], ["TOTAL", "$62.300"], ["Pago", "Transferencia"]], foot: "Enviar a Av. Colón 1250 5°C, CP 5000. Esperando el comprobante." },
+  },
+  inmobiliaria: {
+    label: "Inmobiliarias", name: "Altos Propiedades", initials: "AP", start: 21 * 60 + 40,
+    headline: "Cada consulta respondida. Solo las visitas que valen la pena.",
+    lead: "Un asistente en el WhatsApp de la inmobiliaria que contesta disponibilidad, precio y requisitos de cada aviso, y agenda visitas con los interesados que califican.",
+    capsTitle: "Lo que resuelve en una inmobiliaria",
+    caps: [
+      ["Responde cada aviso", "Disponibilidad, precio, expensas y características, sin repetir lo mismo cincuenta veces por día."],
+      ["Explica los requisitos", "Garantías aceptadas, ingresos y documentación, antes de que nadie pierda una tarde en una visita."],
+      ["Filtra interesados", "Pregunta para quién es y qué busca, y te pasa el perfil junto con el contacto."],
+      ["Agenda las visitas", "Ofrece los horarios disponibles y confirma día, hora, dirección y quién los recibe."]
+    ],
+    chat: [
+      ["c", "hola vi el depto de 2 ambientes en caballito, sigue disponible?", "Entró una consulta por un aviso"],
+      ["b", "¡Hola! 🏠 Sí, el 2 ambientes de Av. Rivadavia 5200 sigue disponible.\nAlquiler: $650.000 + expensas $95.000\n48 m², balcón al frente, apto mascotas.\n¿Lo buscás para vos?", "Respondió disponibilidad, precio y expensas"],
+      ["c", "si, para mi y mi pareja. que piden de garantía?"],
+      ["b", "Aceptamos garantía propietaria o seguro de caución. Además pedimos recibos de sueldo que sumen 3 veces el alquiler.\n¿Querés coordinar una visita?", "Explicó requisitos y registró el perfil"],
+      ["c", "si, el sábado se puede?"],
+      ["b", "El sábado hay visitas a las 10:00 y a las 11:30. ¿Cuál preferís? Pasame también tu nombre.", "Ofreció horarios de visita"],
+      ["c", "11:30, Tomás Gómez"],
+      ["b", "Listo, Tomás ✅\nVisita confirmada: sábado 11:30 en Av. Rivadavia 5200.\nTe recibe Carla, del equipo de Altos. Si te surge algo, avisanos por acá.", "Visita confirmada"]
+    ],
+    result: { title: "Visita agendada", rows: [["Interesado", "Tomás Gómez"], ["Propiedad", "2 amb. Rivadavia 5200"], ["Día y hora", "Sábado 11:30"], ["Perfil", "Pareja, alquiler"], ["Recibe", "Carla"]], foot: "Ya conoce los requisitos y preguntó por la garantía." },
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+const msgs = $("msgs"), events = $("events"), field = $("field"), sendBtn = $("send");
+let current = "consultorio";
+let runId = 0;
+let pendingSend = null;
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function stamp(i) {
+  const m = RUBROS[current].start + Math.floor(i / 2);
+  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+}
+function setField(text) {
+  field.textContent = text || "Mensaje";
+  field.classList.toggle("empty", !text);
+}
+function bubble(from, text, i) {
+  const el = document.createElement("div");
+  el.className = "b " + (from === "c" ? "out" : "in");
+  el.textContent = text;
+  const t = document.createElement("span");
+  t.className = "t";
+  t.textContent = stamp(i) + (from === "c" ? " ✓✓" : "");
+  el.appendChild(t);
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function addEvent(text, i) {
+  if (!text) return;
+  const w = events.querySelector(".wait");
+  if (w) w.remove();
+  const li = document.createElement("li");
+  const tm = document.createElement("time");
+  tm.textContent = stamp(i);
+  const sp = document.createElement("span");
+  sp.textContent = text;
+  li.append(tm, sp);
+  events.appendChild(li);
+}
+function showTicket() {
+  const r = RUBROS[current].result;
+  $("ticketTitle").textContent = r.title;
+  const dl = $("ticketRows");
+  dl.innerHTML = "";
+  r.rows.forEach(([k, v]) => {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = v;
+    dl.append(dt, dd);
+  });
+  $("ticketFoot").textContent = r.foot;
+  $("ticket").hidden = false;
+}
+function clearStage() {
+  msgs.innerHTML = '<div class="day">Hoy</div>';
+  events.innerHTML = '<li class="wait">Esperando la próxima consulta…</li>';
+  $("ticket").hidden = true;
+  $("status").textContent = "en línea";
+  $("hint").hidden = true;
+  sendBtn.classList.remove("pulse");
+  setField("");
+}
+function showAll() {
+  clearStage();
+  RUBROS[current].chat.forEach(([f, t, ev], i) => { bubble(f, t, i); addEvent(ev, i); });
+  showTicket();
+}
+function cancelRun() {
+  runId++;
+  if (pendingSend) { const p = pendingSend; pendingSend = null; p(); }
+}
+
+async function run(mode) {
+  cancelRun();
+  const id = runId;
+  const speed = parseFloat($("speedSel").value);
+  const chat = RUBROS[current].chat;
+  clearStage();
+  await wait(600 * speed);
+  for (let i = 0; i < chat.length; i++) {
+    if (id !== runId) return;
+    const [from, text, ev] = chat[i];
+    if (from === "c") {
+      if (mode === "manual") {
+        setField(text);
+        sendBtn.classList.add("pulse");
+        $("hint").hidden = false;
+        await new Promise((res) => { pendingSend = res; });
+        if (id !== runId) return;
+        sendBtn.classList.remove("pulse");
+        $("hint").hidden = true;
+      } else {
+        for (let k = 1; k <= text.length; k++) {
+          if (id !== runId) return;
+          setField(text.slice(0, k));
+          await wait(22 * speed);
+        }
+        await wait(320 * speed);
+        if (id !== runId) return;
+      }
+      setField("");
+      bubble(from, text, i);
+      addEvent(ev, i);
+      await wait(550 * speed);
+    } else {
+      $("status").textContent = "escribiendo…";
+      const typing = document.createElement("div");
+      typing.className = "typing";
+      typing.innerHTML = "<span></span><span></span><span></span>";
+      msgs.appendChild(typing);
+      msgs.scrollTop = msgs.scrollHeight;
+      await wait((800 + Math.min(text.length, 160) * 5) * speed);
+      typing.remove();
+      if (id !== runId) return;
+      $("status").textContent = "en línea";
+      bubble(from, text, i);
+      addEvent(ev, i);
+      await wait(800 * speed);
+    }
+  }
+  if (id !== runId) return;
+  showTicket();
+}
+
+function select(key, fromHash) {
+  if (!RUBROS[key]) return;
+  cancelRun();
+  current = key;
+  const r = RUBROS[key];
+  document.body.dataset.rubro = key;
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.key === key)));
+  $("eyebrow").textContent = "Asistente de WhatsApp para " + r.label.toLowerCase();
+  $("headline").textContent = r.headline;
+  $("lead").textContent = r.lead;
+  $("bizName").textContent = r.name;
+  $("avatar").textContent = r.initials;
+  $("capsTitle").textContent = r.capsTitle;
+  const caps = $("caps");
+  caps.innerHTML = "";
+  r.caps.forEach(([h, p]) => {
+    const d = document.createElement("div"); d.className = "cap";
+    const h3 = document.createElement("h3"); h3.textContent = h;
+    const pp = document.createElement("p"); pp.textContent = p;
+    d.append(h3, pp);
+    caps.appendChild(d);
+  });
+  if ($("kit")) {
+    $("prompt").textContent = r.prompt;
+    $("pitch").textContent = r.pitch;
+    $("price").textContent = r.price;
+  }
+  showAll();
+  try { localStorage.setItem("rubro", key); } catch (e) {}
+  if (!fromHash) { try { history.replaceState(null, "", "#" + key); } catch (e) {} }
+}
+
+Object.entries(RUBROS).forEach(([key, r]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "tab"; b.setAttribute("role", "tab"); b.dataset.key = key; b.textContent = r.label;
+  b.addEventListener("click", () => select(key));
+  $("tabs").appendChild(b);
+});
+
+document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelector(".stage").scrollIntoView({ block: "center", behavior: "smooth" });
+  run(b.dataset.act === "manual" ? "manual" : "auto");
+}));
+function doSend() { if (pendingSend) { const p = pendingSend; pendingSend = null; p(); } }
+sendBtn.addEventListener("click", doSend);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || !pendingSend) return;
+  const tag = e.target.tagName;
+  if (tag === "BUTTON" || tag === "SELECT" || tag === "SUMMARY") return;
+  e.preventDefault();
+  doSend();
+});
+$("showBtn").addEventListener("click", () => {
+  const on = document.body.classList.toggle("show");
+  $("showBtn").textContent = on ? "Salir de presentación" : "Modo presentación";
+});
+
+function setKit(on) { if (!$("kit")) return; $("kit").hidden = !on; if (on) $("kit").scrollIntoView({ block: "start" }); }
+$("brand").addEventListener("click", (e) => { if (e.detail === 3) setKit($("kit").hidden); });
+
+document.querySelectorAll("[data-copy]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const pre = $(btn.dataset.copy);
+    const label = btn.textContent;
+    const done = () => { btn.textContent = "Copiado"; setTimeout(() => (btn.textContent = label), 1600); };
+    const fallback = () => {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      btn.textContent = "Seleccionado: Ctrl+C";
+      setTimeout(() => (btn.textContent = label), 2500);
+    };
+    try { navigator.clipboard.writeText(pre.textContent).then(done, fallback); } catch (e) { fallback(); }
+  });
+});
+
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (h === "kit") { setKit(true); return true; }
+  if (RUBROS[h]) { select(h, true); return true; }
+  return false;
+}
+let start = "consultorio";
+try { const s = localStorage.getItem("rubro"); if (s && RUBROS[s]) start = s; } catch (e) {}
+const h0 = location.hash.slice(1);
+select(RUBROS[h0] ? h0 : start, true);
+if (h0 === "kit") setKit(true);
+window.addEventListener("hashchange", fromHash);
+</script>
+</body>
+</html>
