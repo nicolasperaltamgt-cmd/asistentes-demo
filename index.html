@@ -26,6 +26,7 @@
   --c-gastronomia: #c2311f;
   --c-inmobiliaria: #2646c4;
   --c-ropa: #a3246f;
+  --c-telas: #6b5d0e;
   --chat-bg: #e9e4da;
   --bubble-in: #ffffff;
   --bubble-out: #d9f7d0;
@@ -39,7 +40,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0c0f15; --surface: #151923; --surface-2: #1a1f2b; --fg: #e9ebf1; --muted: #9aa2b3; --line: #272d3b;
     --on-accent: #0b0e13;
-    --c-consultorio: #4fd0d6; --c-barberia: #f0a25c; --c-gastronomia: #ff8068; --c-inmobiliaria: #8fa7ff; --c-ropa: #f08cc4;
+    --c-consultorio: #4fd0d6; --c-barberia: #f0a25c; --c-gastronomia: #ff8068; --c-inmobiliaria: #8fa7ff; --c-ropa: #f08cc4; --c-telas: #dccb62;
     --chat-bg: #0a0d12; --bubble-in: #1c222d; --bubble-out: #1d5540; --phone: #05070a; --ok: #56d391;
     color-scheme: dark;
   }
@@ -47,7 +48,7 @@
 :root[data-theme="dark"] {
   --bg: #0c0f15; --surface: #151923; --surface-2: #1a1f2b; --fg: #e9ebf1; --muted: #9aa2b3; --line: #272d3b;
   --on-accent: #0b0e13;
-  --c-consultorio: #4fd0d6; --c-barberia: #f0a25c; --c-gastronomia: #ff8068; --c-inmobiliaria: #8fa7ff; --c-ropa: #f08cc4;
+  --c-consultorio: #4fd0d6; --c-barberia: #f0a25c; --c-gastronomia: #ff8068; --c-inmobiliaria: #8fa7ff; --c-ropa: #f08cc4; --c-telas: #dccb62;
   --chat-bg: #0a0d12; --bubble-in: #1c222d; --bubble-out: #1d5540; --phone: #05070a; --ok: #56d391;
   color-scheme: dark;
 }
@@ -63,6 +64,7 @@ body[data-rubro="barberia"] { --accent: var(--c-barberia); }
 body[data-rubro="gastronomia"] { --accent: var(--c-gastronomia); }
 body[data-rubro="inmobiliaria"] { --accent: var(--c-inmobiliaria); }
 body[data-rubro="ropa"] { --accent: var(--c-ropa); }
+body[data-rubro="telas"] { --accent: var(--c-telas); }
 .wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 56px; }
 button { font-family: inherit; }
 button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -354,6 +356,29 @@ const RUBROS = {
       ["b", "¡Listo, Camila! ✅\n• Jean wide leg negro T40: $55.800\n• Envío a Córdoba: $6.500\nTotal: $62.300\nAlias: TRAMA.INDUMENTARIA.EJEMPLO\nMandame el comprobante y mañana a primera hora lo despachamos.", "Pedido armado y stock reservado"]
     ],
     result: { title: "Nuevo pedido · pago pendiente", rows: [["Clienta", "Camila Suárez"], ["Jean wide leg negro T40", "$55.800"], ["Envío a Córdoba", "$6.500"], ["TOTAL", "$62.300"], ["Pago", "Transferencia"]], foot: "Enviar a Av. Colón 1250 5°C, CP 5000. Esperando el comprobante." },
+  },
+  telas: {
+    label: "Casas de telas", name: "Casa Lienzo · Telas", initials: "CL", start: 11 * 60 + 24,
+    headline: "Del “¿a cuánto el metro?” al pedido cortado y reservado",
+    lead: "Un asistente en el WhatsApp de tu casa de telas que responde géneros, anchos y precios por metro, calcula cuánta tela hace falta y deja el pedido listo para retirar o enviar.",
+    capsTitle: "Lo que resuelve en una casa de telas",
+    caps: [
+      ["Responde precio por metro", "Género, ancho, colores disponibles y precio, sin que nadie deje el mostrador para contestar."],
+      ["Calcula los metros", "Con las medidas de la ventana, la mesa o el sillón, dice cuánta tela hace falta y cuánto sale."],
+      ["Informa stock y colores", "Avisa qué hay disponible y ofrece una alternativa parecida si un color se terminó."],
+      ["Deja el corte reservado", "Toma el nombre y te pasa el pedido para dejarlo cortado, listo para retirar o enviar."]
+    ],
+    chat: [
+      ["c", "hola, tienen lino para cortinas? a cuánto el metro?", "Entró una consulta por un género"],
+      ["b", "¡Hola! 🧵 Sí, tenemos lino rústico de 2,80 m de ancho, ideal para cortinas.\nSale $14.500 el metro. Hay en crudo, arena y gris.\n¿Qué medida tiene la ventana?", "Respondió género, ancho y precio por metro"],
+      ["c", "2 metros de ancho por 2,20 de alto"],
+      ["b", "Para que tenga buena caída se calcula el doble del ancho: 4 m de tela. El ancho de 2,80 se usa como alto, así no lleva uniones.\n4 m × $14.500 = $58.000\n¿Qué color preferís?", "Calculó los metros y el total"],
+      ["c", "arena. lo retiro por el local"],
+      ["b", "Perfecto. ¿A nombre de quién te lo reservo?\nEstamos en Av. Scalabrini Ortiz 640, de lunes a sábado de 9 a 19.", "Ofreció retiro en el local"],
+      ["c", "Laura Méndez, paso mañana"],
+      ["b", "¡Listo, Laura! ✅\n4 m de lino rústico arena: $58.000\nTe lo dejamos cortado y separado hasta mañana a las 19. Podés pagar en el local con efectivo, débito o transferencia.", "Pedido reservado para retirar"]
+    ],
+    result: { title: "Pedido para retirar", rows: [["Clienta", "Laura Méndez"], ["Tela", "Lino rústico arena"], ["Cantidad", "4 m × $14.500"], ["TOTAL", "$58.000"], ["Retiro", "Mañana, en el local"]], foot: "Dejar cortado y separado hasta mañana a las 19." },
   },
   inmobiliaria: {
     label: "Inmobiliarias", name: "Altos Propiedades", initials: "AP", start: 21 * 60 + 40,
