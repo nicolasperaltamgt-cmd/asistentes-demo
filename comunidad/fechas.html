@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cumpleaños y aniversarios</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.4 system-ui,sans-serif;margin:0;background:#f5f3ee;color:#222}
+header{background:#1f3a5f;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px}
+nav{display:flex;gap:6px;padding:10px 16px 0;max-width:980px;margin:0 auto}
+nav button{background:#e6e2d8;color:#222;border-radius:6px 6px 0 0}
+nav button.on{background:#fff;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:0 16px 16px;display:grid;gap:16px}
+section{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 10px;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+input,select,button,textarea{font:inherit;padding:8px 10px;border:1px solid #bbb;border-radius:6px}
+textarea{width:100%;min-height:90px}
+button{background:#1f3a5f;color:#fff;border:0;cursor:pointer}
+button.sec{background:#e6e2d8;color:#222}
+button.del{background:#b33;padding:4px 8px}
+a.wa{background:#1a8a4a;color:#fff;padding:6px 10px;border-radius:6px;text-decoration:none;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}
+.heb{color:#555;font-size:14px}
+.hoy{background:#fff3c4}
+.tab{display:none}.tab.on{display:grid;gap:16px}
+</style>
+</head>
+<body>
+<header><h1>Cumpleaños y aniversarios · calendario hebreo</h1></header>
+<nav><button id="n1" class="on">Cumpleaños</button><button id="n2">Aniversarios (Hazkará)</button></nav>
+<main>
+
+<div id="t1" class="tab on">
+  <section>
+    <h2>Próximos cumpleaños (según fecha hebrea)</h2>
+    <div class="row"><label>Mostrar próximos <select id="dias1"><option>7</option><option selected>30</option><option>90</option><option>365</option></select> días</label></div>
+    <table id="prox1"></table>
+  </section>
+  <section>
+    <h2>Agregar persona</h2>
+    <div class="row">
+      <input id="bN" placeholder="Nombre" style="flex:2;min-width:150px">
+      <input id="bT" placeholder="WhatsApp (ej. 5491155551234)" style="flex:2;min-width:180px">
+      <label>Nació <input id="bF" type="date"></label>
+      <label><input id="bA" type="checkbox"> después del atardecer</label>
+      <button id="bAdd">Agregar</button>
+    </div>
+    <p class="heb">Se guarda el cumpleaños hebreo. Si nació después del atardecer, cuenta como el día hebreo siguiente.</p>
+    <table id="lista1"></table>
+  </section>
+  <section>
+    <h2>Mensaje de cumpleaños</h2>
+    <textarea id="m1"></textarea>
+    <p class="heb">Variables: {nombre} · {fecha_hebrea} · {invitacion}. Escribí abajo la invitación (subir al Sefer Torá, participar, regalo…).</p>
+    <input id="inv" style="width:100%" placeholder="Invitación, ej. Te invitamos a subir a la Torá este Shabat">
+  </section>
+</div>
+
+<div id="t2" class="tab">
+  <section>
+    <h2>Próximos aniversarios de fallecimiento</h2>
+    <div class="row"><label>Mostrar próximos <select id="dias2"><option>7</option><option selected>30</option><option>90</option><option>365</option></select> días</label></div>
+    <table id="prox2"></table>
+  </section>
+  <section>
+    <h2>Agregar aniversario</h2>
+    <div class="row">
+      <input id="dN" placeholder="Nombre del fallecido/a" style="flex:2;min-width:160px">
+      <label>Falleció <input id="dF" type="date"></label>
+      <label><input id="dA" type="checkbox"> después del atardecer</label>
+    </div>
+    <div class="row">
+      <input id="dC" placeholder="Familiar a avisar" style="flex:2;min-width:160px">
+      <input id="dT" placeholder="WhatsApp del familiar" style="flex:2;min-width:180px">
+      <input id="dR" placeholder="Parentesco (ej. hijo)" style="flex:1;min-width:120px">
+      <button id="dAdd">Agregar</button>
+    </div>
+    <table id="lista2"></table>
+  </section>
+  <section>
+    <h2>Mensaje de aniversario</h2>
+    <textarea id="m2"></textarea>
+    <p class="heb">Variables: {contacto} · {fallecido} · {fecha_hebrea} · {invitacion}.</p>
+    <input id="inv2" style="width:100%" placeholder="Invitación, ej. Si querés donar un estudio o el Kidush del Shabat en su memoria, avisanos">
+  </section>
+</div>
+
+<section>
+  <div class="row">
+    <button id="exp" class="sec">Exportar backup JSON</button>
+    <button id="imp" class="sec">Importar backup</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+  <p class="heb">Los datos quedan en este navegador. El botón de WhatsApp abre el chat con el mensaje listo para enviar; el envío automático sin intervención requiere la API de WhatsApp Business.</p>
+</section>
+</main>
+
+<script>
+const KEY='fechas-comunidad-v1';
+const DEF={cumples:[],aniv:[],m1:'¡Feliz cumpleaños {nombre}! 🎉 Hoy es tu cumpleaños hebreo ({fecha_hebrea}). Toda la comunidad te desea un año lleno de salud y alegría. {invitacion}',m2:'Hola {contacto}, te recordamos que se acerca el aniversario de {fallecido} z"l ({fecha_hebrea}). {invitacion}',inv:'',inv2:''};
+let db=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'));
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- calendario hebreo ---- */
+const fmt=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'});
+const fmtHe=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long'});
+function heb(d){const p=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));return{day:+p.day,month:p.month,year:+p.relatedYear||+p.year}}
+const noon=iso=>new Date(iso+'T12:00:00');
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function leap(hy){return (7*hy+1)%19<7}
+function normMonth(m,hy){ // Adar en año no bisiesto / Adar I-II
+  if(m==='Adar'&&leap(hy))return'Adar II';
+  if(m==='Adar I'&&!leap(hy))return'Adar';
+  return m;
+}
+function base(iso,aft){const d=addDays(noon(iso),aft?1:0);return heb(d)}
+/* próxima fecha gregoriana (>= desde) que cae en día/mes hebreo dados */
+function proxima(h,desde,{strictFuture=false}={}){
+  for(let i=0;i<400;i++){
+    const d=addDays(desde,i),x=heb(d);
+    if(strictFuture&&i===0)continue;
+    const want=normMonth(h.month,x.year);
+    if(x.month===want&&(x.day===h.day||(h.day===30&&x.day===29&&!hasDay30(d))))return d;
+  }
+  return null;
+}
+function hasDay30(d){return heb(addDays(d,1)).day===30||heb(d).day===30}
+const hoy0=()=>{const t=new Date();t.setHours(12,0,0,0);return t};
+const labelHe=d=>fmtHe.format(d);
+const fmtEs=d=>d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+
+function wa(tel,txt){return 'https://wa.me/'+tel.replace(/\D/g,'')+'?text='+encodeURIComponent(txt)}
+function msg1(p,d){return db.m1.replace('{nombre}',p.n).replace('{fecha_hebrea}',labelHe(d)).replace('{invitacion}',db.inv).trim()}
+function msg2(a,d){return db.m2.replace('{contacto}',a.c).replace('{fallecido}',a.n).replace('{fecha_hebrea}',labelHe(d)).replace('{invitacion}',db.inv2).trim()}
+
+function proxRows(list,dias,mk){
+  const h=hoy0(),lim=addDays(h,+dias);
+  return list.map(x=>({x,d:proxima(x.h,h)})).filter(o=>o.d&&o.d<=lim).sort((a,b)=>a.d-b.d).map(mk).join('');
+}
+function render(){
+  for(const k of ['m1','m2','inv','inv2'])if(document.activeElement!==$(k))$(k).value=db[k];
+  const hoy=hoy0().toDateString();
+  $('prox1').innerHTML='<tr><th>Fecha</th><th>Persona</th><th></th></tr>'+(proxRows(db.cumples,$('dias1').value,({x,d})=>
+    `<tr class="${d.toDateString()===hoy?'hoy':''}"><td>${esc(fmtEs(d))}<div class="heb">${labelHe(d)}</div></td><td>${esc(x.n)}</td><td>${x.t?`<a class="wa" target="_blank" href="${wa(x.t,msg1(x,d))}">WhatsApp</a>`:'<span class="heb">sin teléfono</span>'}</td></tr>`)||'<tr><td colspan=3 class="heb">Nada en este período</td></tr>');
+  $('lista1').innerHTML='<tr><th>Nombre</th><th>Nació</th><th>Hebreo</th><th></th></tr>'+db.cumples.map((x,i)=>`<tr><td>${esc(x.n)}<div class="heb">${esc(x.t||'')}</div></td><td>${x.f}</td><td>${x.h.day} ${x.h.month}</td><td><button class="del" data-k="cumples" data-i="${i}">✕</button></td></tr>`).join('');
+  $('prox2').innerHTML='<tr><th>Fecha</th><th>Fallecido/a</th><th>Avisar a</th><th></th></tr>'+(proxRows(db.aniv,$('dias2').value,({x,d})=>
+    `<tr class="${d.toDateString()===hoy?'hoy':''}"><td>${esc(fmtEs(d))}<div class="heb">${labelHe(d)}</div></td><td>${esc(x.n)} z"l</td><td>${esc(x.c)}${x.r?` (${esc(x.r)})`:''}</td><td>${x.t?`<a class="wa" target="_blank" href="${wa(x.t,msg2(x,d))}">WhatsApp</a>`:'<span class="heb">sin teléfono</span>'}</td></tr>`)||'<tr><td colspan=4 class="heb">Nada en este período</td></tr>');
+  $('lista2').innerHTML='<tr><th>Fallecido/a</th><th>Falleció</th><th>Hebreo</th><th>Familiar</th><th></th></tr>'+db.aniv.map((x,i)=>`<tr><td>${esc(x.n)}</td><td>${x.f}</td><td>${x.h.day} ${x.h.month}</td><td>${esc(x.c)}<div class="heb">${esc(x.t||'')}</div></td><td><button class="del" data-k="aniv" data-i="${i}">✕</button></td></tr>`).join('');
+}
+$('bAdd').onclick=()=>{const n=$('bN').value.trim(),f=$('bF').value;if(!n||!f)return alert('Falta nombre o fecha');
+  db.cumples.push({n,t:$('bT').value.trim(),f,h:base(f,$('bA').checked)});['bN','bT','bF'].forEach(i=>$(i).value='');$('bA').checked=false;save()};
+$('dAdd').onclick=()=>{const n=$('dN').value.trim(),f=$('dF').value,c=$('dC').value.trim();if(!n||!f||!c)return alert('Falta fallecido, fecha o familiar');
+  db.aniv.push({n,f,c,t:$('dT').value.trim(),r:$('dR').value.trim(),h:base(f,$('dA').checked)});['dN','dF','dC','dT','dR'].forEach(i=>$(i).value='');$('dA').checked=false;save()};
+document.addEventListener('click',e=>{const b=e.target.closest('.del');if(b){db[b.dataset.k].splice(+b.dataset.i,1);save()}});
+for(const [id,k] of [['m1','m1'],['m2','m2'],['inv','inv'],['inv2','inv2']])$(id).oninput=e=>{db[k]=e.target.value;localStorage.setItem(KEY,JSON.stringify(db));render()};
+$('dias1').onchange=$('dias2').onchange=render;
+$('n1').onclick=()=>tab(1);$('n2').onclick=()=>tab(2);
+function tab(n){[1,2].forEach(i=>{$('t'+i).classList.toggle('on',i===n);$('n'+i).classList.toggle('on',i===n)})}
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click()}
+$('exp').onclick=()=>dl('fechas-backup.json',JSON.stringify(db));
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.cumples)||!Array.isArray(j.aniv))throw 0;db=Object.assign({},DEF,j);save()}catch{alert('Archivo inválido')}};
+render();
+</script>
+</body>
+</html>
