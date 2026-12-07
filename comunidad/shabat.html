@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registro de Shabat</title>
+<meta name="claude:search" content="Planilla para registrar quién duerme cada Shabat en la comunidad. Muestra la fecha hebrea, totales por año, ranking de familias y qué familias no vinieron. Estilo simple de formulario con tablas.">
 <style>
 *{box-sizing:border-box}
 body{font:16px/1.4 system-ui,sans-serif;margin:0;background:#f5f3ee;color:#222}
@@ -68,10 +69,11 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee}
 
 <section>
   <div class="row">
-    <button id="csv" class="sec">Exportar CSV</button>
+    <button id="csv" class="sec">Copiar CSV</button>
     <button id="imp" class="sec">Importar JSON</button>
-    <button id="exp" class="sec">Exportar JSON (backup)</button>
+    <button id="exp" class="sec">Copiar backup JSON</button>
     <input type="file" id="file" accept=".json" hidden>
+    <textarea id="out" hidden style="width:100%;height:90px"></textarea>
   </div>
   <p class="heb">Los datos se guardan en este navegador. Hacé backup con "Exportar JSON" de vez en cuando.</p>
 </section>
@@ -79,9 +81,10 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee}
 
 <script>
 const KEY='shabat-registro-v1';
-let db=JSON.parse(localStorage.getItem(KEY)||'{"reg":[]}'); // reg: {id,fecha,familia,personas,cuarto}
+let db;try{db=JSON.parse(localStorage.getItem(KEY)||'')}catch{}
+if(!db||!Array.isArray(db.reg))db={reg:[]}; // reg: {id,fecha,familia,personas,cuarto}
 const $=id=>document.getElementById(id);
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}render()};
 const norm=s=>s.trim().replace(/\s+/g,' ');
 const key=s=>norm(s).toLowerCase();
 
@@ -135,17 +138,17 @@ function consultar(){
 }
 $('add').onclick=()=>{
   const fam=norm($('familia').value),f=$('fecha').value,p=+$('personas').value;
-  if(!fam||!f||!(p>0))return alert('Falta fecha, familia o personas');
+  if(!fam||!f||!(p>0))return (()=>{$('hebFecha').textContent='Falta fecha, familia o personas'})();
   db.reg.push({id:Date.now()+Math.random(),fecha:f,familia:fam,personas:p,cuarto:norm($('cuarto').value)});
   $('familia').value='';$('personas').value=1;$('cuarto').value='';save();$('familia').focus();
 };
 $('tabla').onclick=e=>{const id=e.target.dataset.id;if(id){db.reg=db.reg.filter(r=>String(r.id)!==id);save()}};
 $('fecha').onchange=render;$('anio').onchange=render;$('consulta').oninput=consultar;
-function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-$('csv').onclick=()=>dl('shabat.csv','fecha,fecha_hebrea,familia,personas,cuarto\n'+db.reg.sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(r=>[r.fecha,hebrea(r.fecha),r.familia,r.personas,r.cuarto||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
-$('exp').onclick=()=>dl('shabat-backup.json',JSON.stringify(db),'application/json');
+async function dl(name,text){try{await navigator.clipboard.writeText(text);$('out').value='Copiado al portapapeles. Pegalo en un mensaje o archivo para guardarlo.';$('out').hidden=false}catch{$('out').value=text;$('out').hidden=false;$('out').select()}}
+$('csv').onclick=()=>dl('shabat.csv','fecha,fecha_hebrea,familia,personas,cuarto\n'+db.reg.sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(r=>[r.fecha,hebrea(r.fecha),r.familia,r.personas,r.cuarto||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'));
+$('exp').onclick=()=>dl('shabat-backup.json',JSON.stringify(db));
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.reg))throw 0;db=j;save()}catch{alert('Archivo inválido')}};
+$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.reg))throw 0;db=j;save()}catch{$('hebFecha').textContent='Archivo inválido'}};
 $('fecha').value=proximoSabado();render();
 </script>
 </body>
