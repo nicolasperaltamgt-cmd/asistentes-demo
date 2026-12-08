@@ -4,63 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registro de Shabat</title>
-<meta name="claude:search" content="Planilla para registrar quién duerme cada Shabat en la comunidad. Muestra la fecha hebrea, totales por año, ranking de familias y qué familias no vinieron. Estilo simple de formulario con tablas.">
+<meta name="claude:search" content="Registro de Shabat por habitaciones: se elige el Shabat, se anota quién duerme en cada cuarto y a qué familia pertenece. Muestra la fecha hebrea, tarjetas por habitación, totales del año, ranking de familias y de personas, y quiénes no vinieron. Estilo simple de formulario con tarjetas y tablas.">
 <style>
 *{box-sizing:border-box}
 body{font:16px/1.4 system-ui,sans-serif;margin:0;background:#f5f3ee;color:#222}
 header{background:#1f3a5f;color:#fff;padding:14px 18px}
 header h1{margin:0;font-size:20px}
-main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px}
 section{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px #0002}
 h2{margin:0 0 10px;font-size:17px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input,select,button{font:inherit;padding:8px 10px;border:1px solid #bbb;border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+input,select,button,textarea{font:inherit;padding:8px 10px;border:1px solid #bbb;border-radius:6px}
+textarea{width:100%;min-height:84px}
 button{background:#1f3a5f;color:#fff;border:0;cursor:pointer}
 button.sec{background:#e6e2d8;color:#222}
 button.del{background:#b33;padding:4px 8px}
+button.ed{background:#6b7a90;padding:4px 8px}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}
 .heb{color:#555;font-size:14px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.room{border:1px solid #d6dbe4;border-radius:10px;padding:10px 12px;background:#f8fafc}
+.room h3{margin:0 0 4px;font-size:16px;color:#1f3a5f}
+.room ul{margin:6px 0;padding-left:18px}
+.room .acts{display:flex;gap:6px;justify-content:flex-end}
 .bar{background:#1f3a5f;height:10px;border-radius:5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .k{font-size:28px;font-weight:700}
+.msg{color:#b33;font-size:14px;min-height:18px}
 </style>
 </head>
 <body>
-<header><h1>Registro de Shabat · quién duerme cada Shabat</h1></header>
+<header><h1>Registro de Shabat · quién duerme en cada habitación</h1></header>
 <main>
 
 <section>
-  <h2>Cargar Shabat</h2>
+  <h2>Shabat</h2>
   <div class="row">
-    <label>Shabat <input type="date" id="fecha"></label>
+    <label>Fecha <input type="date" id="fecha"></label>
     <span class="heb" id="hebFecha"></span>
   </div>
-  <div class="row" style="margin-top:10px">
-    <input id="familia" list="familias" placeholder="Familia (ej. Aspis)" style="flex:2;min-width:160px">
+  <div class="row heb" id="resumenShabat"></div>
+  <div class="rooms" id="rooms"></div>
+</section>
+
+<section>
+  <h2 id="formTitulo">Agregar habitación</h2>
+  <div class="row">
+    <input id="cuarto" list="cuartos" placeholder="Habitación (ej. Cuarto 1)" style="flex:1;min-width:160px">
+    <datalist id="cuartos"></datalist>
+    <input id="familia" list="familias" placeholder="Familia (opcional)" style="flex:1;min-width:160px">
     <datalist id="familias"></datalist>
-    <input id="personas" type="number" min="1" value="1" style="width:80px" title="Cantidad de personas">
-    <input id="cuarto" placeholder="Cuarto / lugar" style="flex:1;min-width:120px">
-    <button id="add">Agregar</button>
   </div>
-  <table id="tabla" style="margin-top:12px"></table>
+  <textarea id="nombres" placeholder="Nombres de quienes duermen ahí, uno por línea (o separados por coma)"></textarea>
+  <div class="row">
+    <button id="add">Guardar habitación</button>
+    <button id="cancel" class="sec" hidden>Cancelar edición</button>
+    <span class="msg" id="msg"></span>
+  </div>
 </section>
 
 <div class="grid">
   <section><h2>Año <select id="anio"></select></h2>
     <div class="row" style="gap:28px">
       <div><div class="k" id="kShabatot">0</div>Shabatot con registro</div>
-      <div><div class="k" id="kPersonas">0</div>Personas (total)</div>
-      <div><div class="k" id="kFamilias">0</div>Familias distintas</div>
+      <div><div class="k" id="kNoches">0</div>Personas-noche</div>
+      <div><div class="k" id="kPersonas">0</div>Personas distintas</div>
     </div>
   </section>
-  <section><h2>Ranking de familias</h2><div id="ranking"></div></section>
+  <section><h2>Ranking de familias</h2><div id="rankFam"></div></section>
+  <section><h2>Ranking de personas</h2><div id="rankPer"></div></section>
 </div>
 
 <section>
-  <h2>Consultar una familia</h2>
+  <h2>Consultar una familia o persona</h2>
   <div class="row">
-    <input id="consulta" list="familias" placeholder="Familia">
+    <input id="consulta" placeholder="Nombre o familia">
     <span id="consultaRes"></span>
   </div>
   <h2 style="margin-top:14px">Familias que no vinieron este año</h2>
@@ -69,86 +88,115 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee}
 
 <section>
   <div class="row">
-    <button id="csv" class="sec">Copiar CSV</button>
-    <button id="imp" class="sec">Importar JSON</button>
+    <button id="csv" class="sec">Copiar lista (CSV)</button>
     <button id="exp" class="sec">Copiar backup JSON</button>
+    <button id="imp" class="sec">Importar backup</button>
     <input type="file" id="file" accept=".json" hidden>
-    <textarea id="out" hidden style="width:100%;height:90px"></textarea>
   </div>
-  <p class="heb">Los datos se guardan en este navegador. Hacé backup con "Exportar JSON" de vez en cuando.</p>
+  <textarea id="out" hidden style="height:90px"></textarea>
+  <p class="heb">Los datos se guardan en este navegador. Hacé backup con "Copiar backup JSON" de vez en cuando.</p>
 </section>
 </main>
 
 <script>
-const KEY='shabat-registro-v1';
-let db;try{db=JSON.parse(localStorage.getItem(KEY)||'')}catch{}
-if(!db||!Array.isArray(db.reg))db={reg:[]}; // reg: {id,fecha,familia,personas,cuarto}
+const KEY='shabat-registro-v2';
+const OLD='shabat-registro-v1';
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'')}catch{}
+if(!db||!Array.isArray(db.reg)){
+  db={reg:[]};
+  try{const o=JSON.parse(localStorage.getItem(OLD)||'');if(o&&Array.isArray(o.reg))db.reg=o.reg.map(r=>({id:r.id,fecha:r.fecha,cuarto:r.cuarto||'',familia:r.familia||'',nombres:[],personas:r.personas||1}))}catch{}
+}
+let editId=null;
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}render()};
-const norm=s=>s.trim().replace(/\s+/g,' ');
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
 const key=s=>norm(s).toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cant=r=>r.nombres&&r.nombres.length?r.nombres.length:(r.personas||0);
+const parseNombres=t=>[...new Set(t.split(/[\n,;]+/).map(norm).filter(Boolean))];
 
 function hebrea(iso){
   if(!iso)return'';
-  const d=new Date(iso+'T12:00:00');
-  return new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(d);
+  return new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T12:00:00'));
 }
 function proximoSabado(){
   const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7));
-  return d.toISOString().slice(0,10);
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
-function familiasConocidas(){
-  const m=new Map();db.reg.forEach(r=>m.set(key(r.familia),r.familia));
-  return [...m.values()].sort((a,b)=>a.localeCompare(b));
-}
+const uniq=a=>{const m=new Map();a.forEach(x=>{if(norm(x))m.set(key(x),norm(x))});return [...m.values()].sort((a,b)=>a.localeCompare(b))};
+
 function render(){
-  $('hebFecha').textContent=hebrea($('fecha').value);
-  $('familias').innerHTML=familiasConocidas().map(f=>`<option value="${f}">`).join('');
-  // tabla del shabat elegido
   const f=$('fecha').value;
-  const rows=db.reg.filter(r=>r.fecha===f);
-  $('tabla').innerHTML='<tr><th>Familia</th><th>Personas</th><th>Cuarto</th><th></th></tr>'+
-    (rows.map(r=>`<tr><td>${r.familia}</td><td>${r.personas}</td><td>${r.cuarto||''}</td><td><button class="del" data-id="${r.id}">✕</button></td></tr>`).join('')||'<tr><td colspan=4 class="heb">Sin registros para este Shabat</td></tr>')+
-    (rows.length?`<tr><th>Total</th><th>${rows.reduce((a,r)=>a+r.personas,0)}</th><th></th><th></th></tr>`:'');
-  // años
+  $('hebFecha').textContent=hebrea(f);
+  $('familias').innerHTML=uniq(db.reg.map(r=>r.familia)).map(x=>`<option value="${esc(x)}">`).join('');
+  $('cuartos').innerHTML=uniq(db.reg.map(r=>r.cuarto)).map(x=>`<option value="${esc(x)}">`).join('');
+  // tarjetas del Shabat elegido
+  const rs=db.reg.filter(r=>r.fecha===f).sort((a,b)=>String(a.cuarto).localeCompare(String(b.cuarto),'es',{numeric:true}));
+  const total=rs.reduce((a,r)=>a+cant(r),0);
+  $('resumenShabat').textContent=rs.length?`${rs.length} habitaciones · ${total} personas`:'';
+  $('rooms').innerHTML=rs.map(r=>`<div class="room"><h3>${esc(r.cuarto||'Sin habitación')}</h3>
+    ${r.familia?`<div class="heb">Familia ${esc(r.familia)}</div>`:''}
+    ${r.nombres&&r.nombres.length?`<ul>${r.nombres.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:`<div class="heb">${cant(r)} personas (sin nombres)</div>`}
+    <div class="acts"><button class="ed" data-ed="${r.id}">Editar</button><button class="del" data-id="${r.id}">✕</button></div></div>`).join('')||'<div class="heb">Todavía no hay habitaciones para este Shabat.</div>';
+  // años y estadísticas
   const anios=[...new Set(db.reg.map(r=>r.fecha.slice(0,4)).concat(new Date().getFullYear()+''))].sort().reverse();
   const sel=$('anio').value||anios[0];
   $('anio').innerHTML=anios.map(a=>`<option ${a===sel?'selected':''}>${a}</option>`).join('');
   const y=$('anio').value;
   const del=db.reg.filter(r=>r.fecha.startsWith(y));
   $('kShabatot').textContent=new Set(del.map(r=>r.fecha)).size;
-  $('kPersonas').textContent=del.reduce((a,r)=>a+r.personas,0);
-  const porFam=new Map();
-  del.forEach(r=>{const k=key(r.familia);const o=porFam.get(k)||{n:r.familia,veces:new Set(),pers:0};o.veces.add(r.fecha);o.pers+=r.personas;porFam.set(k,o)});
-  $('kFamilias').textContent=porFam.size;
-  const rank=[...porFam.values()].sort((a,b)=>b.veces.size-a.veces.size||a.n.localeCompare(b.n));
-  const max=rank[0]?rank[0].veces.size:1;
-  $('ranking').innerHTML=rank.map(o=>`<div style="margin:6px 0"><b>${o.n}</b> · ${o.veces.size} Shabatot · ${o.pers} personas<div class="bar" style="width:${o.veces.size/max*100}%"></div></div>`).join('')||'<span class="heb">Sin datos</span>';
-  // ausentes: conocidas (cualquier año) que no vinieron en el año elegido
-  const vinieron=new Set(porFam.keys());
-  const aus=familiasConocidas().filter(n=>!vinieron.has(key(n)));
+  $('kNoches').textContent=del.reduce((a,r)=>a+cant(r),0);
+  const pers=new Map();
+  del.forEach(r=>(r.nombres||[]).forEach(n=>{const k=key(n),o=pers.get(k)||{n,f:new Set()};o.f.add(r.fecha);pers.set(k,o)}));
+  $('kPersonas').textContent=pers.size||'–';
+  const fams=new Map();
+  del.forEach(r=>{if(!r.familia)return;const k=key(r.familia),o=fams.get(k)||{n:r.familia,f:new Set(),p:0};o.f.add(r.fecha);o.p+=cant(r);fams.set(k,o)});
+  const rankF=[...fams.values()].sort((a,b)=>b.f.size-a.f.size||a.n.localeCompare(b.n));
+  const mF=rankF[0]?rankF[0].f.size:1;
+  $('rankFam').innerHTML=rankF.map(o=>`<div style="margin:6px 0"><b>${esc(o.n)}</b> · ${o.f.size} Shabatot · ${o.p} personas-noche<div class="bar" style="width:${o.f.size/mF*100}%"></div></div>`).join('')||'<span class="heb">Sin datos</span>';
+  const rankP=[...pers.values()].sort((a,b)=>b.f.size-a.f.size||a.n.localeCompare(b.n)).slice(0,30);
+  const mP=rankP[0]?rankP[0].f.size:1;
+  $('rankPer').innerHTML=rankP.map(o=>`<div style="margin:6px 0"><b>${esc(o.n)}</b> · ${o.f.size} Shabatot<div class="bar" style="width:${o.f.size/mP*100}%"></div></div>`).join('')||'<span class="heb">Sin datos</span>';
+  const vinieron=new Set(fams.keys());
+  const aus=uniq(db.reg.map(r=>r.familia)).filter(n=>!vinieron.has(key(n)));
   $('ausentes').textContent=aus.length?aus.join(' · '):'Ninguna';
   consultar();
 }
 function consultar(){
   const q=key($('consulta').value);if(!q){$('consultaRes').textContent='';return}
   const y=$('anio').value;
-  const f=new Set(db.reg.filter(r=>key(r.familia)===q&&r.fecha.startsWith(y)).map(r=>r.fecha));
-  $('consultaRes').textContent=`${f.size} Shabatot en ${y}`+(f.size?`: ${[...f].sort().map(d=>d.slice(5)).join(', ')}`:'');
+  const f=new Set(db.reg.filter(r=>r.fecha.startsWith(y)&&(key(r.familia)===q||(r.nombres||[]).some(n=>key(n)===q))).map(r=>r.fecha));
+  $('consultaRes').textContent=`${f.size} Shabatot en ${y}`+(f.size?`: ${[...f].sort().map(d=>d.slice(8)+'/'+d.slice(5,7)).join(', ')}`:'');
 }
+function resetForm(){editId=null;$('cuarto').value='';$('familia').value='';$('nombres').value='';$('formTitulo').textContent='Agregar habitación';$('add').textContent='Guardar habitación';$('cancel').hidden=true;$('msg').textContent=''}
 $('add').onclick=()=>{
-  const fam=norm($('familia').value),f=$('fecha').value,p=+$('personas').value;
-  if(!fam||!f||!(p>0))return (()=>{$('hebFecha').textContent='Falta fecha, familia o personas'})();
-  db.reg.push({id:Date.now()+Math.random(),fecha:f,familia:fam,personas:p,cuarto:norm($('cuarto').value)});
-  $('familia').value='';$('personas').value=1;$('cuarto').value='';save();$('familia').focus();
+  const f=$('fecha').value,cuarto=norm($('cuarto').value),nombres=parseNombres($('nombres').value);
+  if(!f||!cuarto||!nombres.length){$('msg').textContent='Falta la fecha, la habitación o algún nombre';return}
+  const rec={id:editId||Date.now()+Math.random(),fecha:f,cuarto,familia:norm($('familia').value),nombres,personas:nombres.length};
+  const i=db.reg.findIndex(r=>String(r.id)===String(editId));
+  if(i>=0)db.reg[i]=rec;else db.reg.push(rec);
+  resetForm();save();$('cuarto').focus();
 };
-$('tabla').onclick=e=>{const id=e.target.dataset.id;if(id){db.reg=db.reg.filter(r=>String(r.id)!==id);save()}};
-$('fecha').onchange=render;$('anio').onchange=render;$('consulta').oninput=consultar;
-async function dl(name,text){try{await navigator.clipboard.writeText(text);$('out').value='Copiado al portapapeles. Pegalo en un mensaje o archivo para guardarlo.';$('out').hidden=false}catch{$('out').value=text;$('out').hidden=false;$('out').select()}}
-$('csv').onclick=()=>dl('shabat.csv','fecha,fecha_hebrea,familia,personas,cuarto\n'+db.reg.sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(r=>[r.fecha,hebrea(r.fecha),r.familia,r.personas,r.cuarto||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'));
-$('exp').onclick=()=>dl('shabat-backup.json',JSON.stringify(db));
+$('cancel').onclick=resetForm;
+$('rooms').onclick=e=>{
+  const d=e.target.dataset;
+  if(d.id){db.reg=db.reg.filter(r=>String(r.id)!==d.id);save()}
+  if(d.ed){const r=db.reg.find(x=>String(x.id)===d.ed);if(!r)return;editId=r.id;
+    $('cuarto').value=r.cuarto;$('familia').value=r.familia||'';$('nombres').value=(r.nombres||[]).join('\n');
+    $('formTitulo').textContent='Editando '+r.cuarto;$('add').textContent='Guardar cambios';$('cancel').hidden=false;$('cuarto').focus()}
+};
+$('fecha').onchange=()=>{resetForm();render()};$('anio').onchange=render;$('consulta').oninput=consultar;
+async function copiar(text){try{await navigator.clipboard.writeText(text);$('out').value='Copiado al portapapeles. Pegalo en un mensaje o archivo para guardarlo.'}catch{$('out').value=text}$('out').hidden=false;$('out').select&&0}
+$('csv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=['fecha,fecha_hebrea,habitacion,familia,nombre'];
+  [...db.reg].sort((a,b)=>a.fecha.localeCompare(b.fecha)).forEach(r=>{(r.nombres&&r.nombres.length?r.nombres:Array(cant(r)).fill('')).forEach(n=>lines.push([r.fecha,hebrea(r.fecha),r.cuarto,r.familia||'',n].map(q).join(',')))});
+  copiar(lines.join('\n'));
+};
+$('exp').onclick=()=>copiar(JSON.stringify(db));
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.reg))throw 0;db=j;save()}catch{$('hebFecha').textContent='Archivo inválido'}};
+$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.reg))throw 0;db=j;save()}catch{$('out').value='Archivo inválido';$('out').hidden=false}};
 $('fecha').value=proximoSabado();render();
 </script>
 </body>
