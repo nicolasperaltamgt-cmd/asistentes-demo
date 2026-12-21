@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* FLIP Design System — tokens. Ver docs/DESIGN-SYSTEM.md */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #fffaf6;
+  --color-surface: #ffffff;
+  --color-sunken: #f6efe9;
+  --color-line: #ece3db;
+
+  --color-ink: #14122b;
+  --color-ink-soft: #5e5c73;
+
+  /* Coral: 500 para superficies grandes e iconos; 600 para texto blanco sobre fondo (AA 4.7:1) */
+  --color-coral-50: #fff0ea;
+  --color-coral-100: #ffe1d6;
+  --color-coral-500: #f0532a;
+  --color-coral-600: #d43c14;
+  --color-coral-700: #b8300c;
+
+  --color-violet-50: #f1edff;
+  --color-violet-100: #e4dcff;
+  --color-violet-600: #5b3bd0;
+
+  --color-ok: #15803d;
+  --color-ok-soft: #e3f5e9;
+  --color-warn: #a15c00;
+  --color-warn-soft: #fff1d6;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde8e6;
+
+  --radius-ctl: 14px;
+  --radius-card: 18px;
+  --shadow-float: 0 6px 20px -8px rgb(20 18 43 / 0.28);
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+  :focus-visible { outline: 3px solid var(--color-violet-600); outline-offset: 2px; border-radius: 8px; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  ::selection { background: var(--color-coral-100); }
+}
+
+@layer utilities {
+  .tap { min-height: 44px; min-width: 44px; }
+  .press { transition: transform 120ms ease, background-color 160ms ease; }
+  .press:active { transform: scale(0.97); }
+  .rise { animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .fade { animation: fade 240ms ease both; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes logo-in { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
