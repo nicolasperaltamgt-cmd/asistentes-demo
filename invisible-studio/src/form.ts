@@ -1,10 +1,10 @@
 declare global { interface Window { STUDIO_CONFIG?: { whatsapp?: string; email?: string; quoteValidityDays?: number } } }
 
 export const SERVICES: Record<string, { from: number; items: string[] }> = {
-  'Product Experience': { from: 350, items: ['Un producto interactivo en 3D', 'Exploración en 360°', 'Presentación visual personalizada', 'Puntos informativos interactivos', 'Enlace comercial', 'Adaptación a celulares y computadoras'] },
-  'Industrial Experience': { from: 750, items: ['Todo lo de Product Experience', 'Despiece tridimensional animado', 'Componentes seleccionables', 'Representación visual del funcionamiento', 'Personalización de identidad', 'Modo presentación comercial'] },
-  'Immersive Showroom': { from: 1600, items: ['Showroom digital personalizado', 'Hasta tres productos interactivos', 'Navegación tridimensional', 'Catálogo técnico integrado', 'Experiencia comercial personalizada', 'Solicitud de cotizaciones'] },
-  'Exhibition Experience': { from: 2600, items: ['Experiencia inmersiva personalizada', 'Modo pantalla completa', 'Compatibilidad con pantallas táctiles', 'Animaciones cinematográficas', 'Presentación automática', 'Personalización integral', 'Optimización para el evento'] },
+  'Product Experience': { from: 600, items: ['Un producto interactivo en 3D', 'Exploración en 360°', 'Presentación visual personalizada', 'Puntos informativos interactivos', 'Enlace comercial', 'Adaptación a celulares y computadoras'] },
+  'Industrial Experience': { from: 1200, items: ['Todo lo de Product Experience', 'Despiece tridimensional animado', 'Componentes seleccionables', 'Representación visual del funcionamiento', 'Personalización de identidad', 'Modo presentación comercial'] },
+  'Immersive Showroom': { from: 2500, items: ['Showroom digital personalizado', 'Hasta tres productos interactivos', 'Navegación tridimensional', 'Catálogo técnico integrado', 'Experiencia comercial personalizada', 'Solicitud de cotizaciones'] },
+  'Exhibition Experience': { from: 4000, items: ['Experiencia inmersiva personalizada', 'Modo pantalla completa', 'Compatibilidad con pantallas táctiles', 'Animaciones cinematográficas', 'Presentación automática', 'Personalización integral', 'Optimización para el evento'] },
 };
 
 export function initForm() {
