@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recepcionista virtual · Demo</title>
+<meta name="claude:search" content="Demo de una recepcionista virtual para comercios: responde precios y horarios, toma turnos y deriva consultas a una persona. Se personaliza con los datos del negocio.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0d0f;color:#f2f2f0;font:15px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:980px;margin:auto;display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+h1{font-size:1.4rem}h2{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:#9a9a9e;margin-bottom:8px}
+header{grid-column:1/-1;display:flex;gap:14px;align-items:center}
+.orb{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc08a,#ff6500 45%,#3a1600);transition:transform .15s;flex:none}
+.orb.talk{animation:p .5s infinite alternate}@keyframes p{to{transform:scale(1.14);box-shadow:0 0 30px #ff650088}}
+section{background:#15171a;border:1px solid #272a2f;border-radius:12px;padding:14px;min-width:0}
+#log{height:52vh;min-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:9px 12px;border-radius:12px;white-space:pre-line;background:#24272c}
+.m.u{align-self:flex-end;background:#ff6500;color:#111}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button{font:inherit;color:inherit;background:#23262b;border:1px solid #34383f;border-radius:20px;padding:6px 12px;cursor:pointer}
+form{display:flex;gap:8px}input,textarea{font:inherit;color:inherit;background:#0f1012;border:1px solid #34383f;border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+label{display:block;font-size:.8rem;color:#9a9a9e;margin-bottom:8px}
+ul{list-style:none;margin-bottom:14px}li{border-bottom:1px solid #272a2f;padding:6px 0}
+small{color:#9a9a9e;grid-column:1/-1}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="orb" id="orb"></div><div><h1 id="title"></h1><span>Recepcionista virtual</span></div></header>
+<section>
+  <div id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form id="f"><input id="q" placeholder="Escribí como si fueras un cliente" autocomplete="off"><button>Enviar</button><button type="button" id="mic" hidden>Hablar</button></form>
+  <div class="chips"><button type="button" id="voice" aria-pressed="false">Voz: apagada</button><button type="button" id="reset">Reiniciar</button></div>
+</section>
+<section>
+  <h2>Lo que recibe el negocio</h2>
+  <ul id="inbox"><li>Todavía no hay turnos.</li></ul>
+  <h2>Datos del negocio</h2>
+  <label>Nombre<input id="name" value="Peluquería Centro"></label>
+  <label>Servicios (uno por línea: nombre = precio)<textarea id="services" rows="4">Corte = 12000
+Color = 30000
+Barba = 8000</textarea></label>
+  <label>Horario<input id="hours" value="martes a sábado de 10 a 20"></label>
+  <label>Dirección<input id="address" value="San Martín 450"></label>
+  <label>Turnos libres (separados por coma)<input id="slots" value="mañana 10:30, mañana 17:00, el viernes 11:00"></label>
+</section>
+<small>Demostración con respuestas programadas y datos de ejemplo. No está conectada a WhatsApp ni a un teléfono, y no usa un modelo de IA.</small>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let step = null, booking = {}, taken = [], inbox = [], voice = false;
+
+const services = () => $('services').value.split('\n').map(l => l.split('=')).filter(p => p[0].trim() && p[1] && p[1].trim())
+  .map(p => ({ name: p[0].trim(), price: p[1].trim().replace(/^\$/, '') }));
+const price = p => /^\d+$/.test(p) ? '$' + Number(p).toLocaleString('es-AR') : p;
+const free = () => $('slots').value.split(',').map(s => s.trim()).filter(s => s && !taken.includes(s));
+const list = a => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
+
+function say(text, mine) {
+  const d = document.createElement('div');
+  d.className = 'm' + (mine ? ' u' : '');
+  d.textContent = text;
+  $('log').appendChild(d);
+  $('log').scrollTop = 1e9;
+  if (!mine && voice && 'speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(text.replace(/\n/g, '. '));
+    u.lang = 'es-AR';
+    u.onstart = () => $('orb').classList.add('talk');
+    u.onend = u.onerror = () => $('orb').classList.remove('talk');
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+function notify(t) {
+  inbox.unshift(t);
+  $('inbox').replaceChildren(...inbox.map(x => Object.assign(document.createElement('li'), { textContent: x })));
+}
+function startBooking(service) {
+  if (!free().length) { notify('Pidió turno y no quedan horarios libres.'); return 'No me quedan turnos libres. Le aviso al negocio para que te escriba.'; }
+  booking = { service };
+  if (!service) { step = 'service'; return '¿Para qué servicio?\n' + list(services().map(s => s.name)); }
+  step = 'slot';
+  return `Para ${service} tengo:\n${list(free())}\n¿Cuál te sirve? Respondé con el número.`;
+}
+function reply(raw) {
+  const t = norm(raw.trim());
+  const found = services().find(s => t.includes(norm(s.name)));
+  if (step && /cancel|dejalo|no quiero|olvida/.test(t)) { step = null; return 'Listo, no reservo nada. ¿Te ayudo con otra cosa?'; }
+  if (step === 'service') {
+    const s = found || services()[parseInt(t, 10) - 1];
+    if (s) return startBooking(s.name);
+  }
+  if (step === 'slot') {
+    const slot = /^\d+$/.test(t) ? free()[t - 1] : free().find(s => t.includes(norm(s)));
+    if (slot) { booking.slot = slot; step = 'who'; return '¿A nombre de quién lo anoto?'; }
+  }
+  if (step === 'who' && !/\?|precio|cuanto|horario|donde/.test(t)) {
+    const who = raw.trim().slice(0, 40);
+    taken.push(booking.slot);
+    notify(`Turno: ${who} · ${booking.service} · ${booking.slot}`);
+    step = null;
+    return `Listo, ${who}. Te anoté ${booking.service}, ${booking.slot}. Te esperamos en ${$('address').value}.`;
+  }
+  if (/turno|reserv|agendar|sacar|anotame/.test(t)) return startBooking(found && found.name);
+  if (/precio|cuanto|sale|cuesta|vale|valor/.test(t) || found)
+    return (found ? `${found.name}: ${price(found.price)}.` : 'Estos son los precios:\n' + services().map(s => `${s.name}: ${price(s.price)}`).join('\n')) + '\n¿Querés un turno?';
+  if (/horario|abren|cierran|atienden|hora/.test(t)) return `Atendemos ${$('hours').value}.`;
+  if (/donde|direccion|ubica|quedan/.test(t)) return `Estamos en ${$('address').value}.`;
+  if (/^(hola|buen)/.test(t)) return `¡Hola! Soy la recepcionista de ${$('name').value}. Te puedo pasar precios, horarios o darte un turno.`;
+  if (/gracias|chau/.test(t)) return '¡Gracias a vos! Cualquier cosa, escribime.';
+  step = null;
+  notify(`Consulta para responder: "${raw.trim().slice(0, 120)}"`);
+  return 'Eso prefiero que te lo conteste una persona. Ya le dejé tu consulta al negocio.';
+}
+function send(text) { if (!text.trim()) return; say(text, true); const r = reply(text); setTimeout(() => say(r), 350); }
+function reset() {
+  step = null; taken = []; inbox = [];
+  $('log').textContent = '';
+  $('inbox').replaceChildren(Object.assign(document.createElement('li'), { textContent: 'Todavía no hay turnos.' }));
+  say(`¡Hola! Soy la recepcionista de ${$('name').value}. ¿En qué te ayudo?`);
+}
+const title = () => $('title').textContent = $('name').value;
+$('name').addEventListener('input', title);
+$('f').addEventListener('submit', e => { e.preventDefault(); send($('q').value); $('q').value = ''; });
+for (const c of ['¿Cuánto sale el corte?', 'Quiero un turno', '¿Qué horario tienen?', '¿Aceptan mi obra social?']) {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: c, onclick: () => send(c) });
+  $('chips').appendChild(b);
+}
+$('voice').onclick = () => {
+  voice = !voice;
+  $('voice').textContent = 'Voz: ' + (voice ? 'encendida' : 'apagada');
+  $('voice').setAttribute('aria-pressed', voice);
+  if (!voice && 'speechSynthesis' in window) { speechSynthesis.cancel(); $('orb').classList.remove('talk'); }
+};
+$('reset').onclick = reset;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR && window.self === window.top) {
+  $('mic').hidden = false;
+  $('mic').onclick = () => {
+    const r = new SR();
+    r.lang = 'es-AR';
+    r.onresult = e => send(e.results[0][0].transcript);
+    r.onerror = () => say('No pude usar el micrófono. Escribime.');
+    r.start();
+  };
+}
+title(); reset();
+</script>
+</body>
+</html>
