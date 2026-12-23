@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cebate · Conocé gente con un mate de por medio</title>
 <meta name="claude:search" content="Prototipo de una app para hacer amigos con un mate de por medio: se deslizan perfiles ficticios, se hace match, se chatea y se elige un lugar público para juntarse.">
-<meta name="theme-color" content="#10251a">
+<meta name="theme-color" content="#0b1210">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#10251a;--card:#f4efe2;--ink:#17301f;--y:#e2b93b;--g:#6f9c4c;--soft:#a9bfa9}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
@@ -57,13 +59,35 @@ body{background:radial-gradient(circle at 50% 0,#1c3b29,#06100c 70%)}
 #token{position:absolute;width:52px;height:60px;transform:translate(-50%,-50%);z-index:2}
 .question{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;font:700 1.25rem/1.3 Georgia,serif;text-align:center;min-height:110px;display:grid;place-items:center}
 .bit{position:absolute;top:-20px;width:9px;height:14px;border-radius:9px 0;z-index:6;pointer-events:none}
+
+:root{--bg:#0b1210;--y:#c6f04d;--ink:#10200f;--card:#f3f6ee;--soft:#93a69b}
+body{background:radial-gradient(circle at 50% 0,#17301f,#040807 70%)}
+#app{font-family:system-ui,sans-serif}
+.logo{font:800 1.5rem system-ui,sans-serif;letter-spacing:-.04em;color:#fff}.logo::before{content:'';display:inline-block;width:18px;height:18px;border-radius:50%;border:5px solid var(--y);margin-right:8px;vertical-align:-2px}
+h1{font:800 1.9rem/1.1 system-ui,sans-serif;letter-spacing:-.03em}.info h2,.question{font-family:system-ui,sans-serif}.big{font:800 2.6rem system-ui,sans-serif}
+button{border-radius:16px;font-weight:600}input,select{background:#141d1a;border-color:#263530}
+.tile,.row{background:#141d1a;border:1px solid #243029;border-radius:20px;padding:16px}
+.row{color:inherit}.stats{display:flex;gap:10px}.stats .tile{flex:1}.stats b{display:block;font-size:1.6rem;color:var(--y)}
+.stats small{font-size:.78rem}
+.plan{position:relative;border-radius:22px;overflow:hidden;min-height:132px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;flex:none;width:100%}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}.plan span{position:relative;text-shadow:0 1px 8px #000}
+.welcome{justify-content:space-between;text-align:left}.scene{flex:1;min-height:220px;border-radius:28px;overflow:hidden}.scene svg{width:100%;height:100%}
+.avatar{width:104px;height:104px;border-radius:50%;border:3px solid var(--y);margin:0 auto;display:grid;place-items:center;font-size:2.6rem;font-weight:800;flex:none;background:#141d1a}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.badge{text-align:center;font-size:.75rem;padding:12px 6px}.badge i{display:block;font:normal 1.8rem system-ui}.badge.off{opacity:.35}
+nav{border-color:#243029;background:#0d1513}nav button{display:grid;justify-items:center;gap:2px;font-size:.7rem;padding:9px 2px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <div id="app">
 <header><span class="logo">Cebate</span><span class="tag">Prototipo · perfiles ficticios</span></header>
 <main>
-  <form id="join" class="screen">
+  <section id="welcome" class="screen welcome">
+    <div class="scene" id="scene"></div>
+    <div><h1>Menos pantalla.<br>Más mate.</h1><p class="s">Conocé gente de tu zona y juntate en lugares públicos.</p></div>
+    <button type="button" class="main" id="start">Crear mi perfil</button>
+  </section>
+  <form id="join" class="screen" hidden>
     <div class="hero float" id="hero"></div>
     <h1>Un mate y ya hay tema de conversación.</h1>
     <p class="s">Conocé gente de tu zona, sin vueltas y en lugares públicos.</p>
@@ -74,6 +98,19 @@ body{background:radial-gradient(circle at 50% 0,#1c3b29,#06100c 70%)}
     <button class="main">Empezar a matear</button>
     <small>Nada de lo que escribas sale de este dispositivo.</small>
   </form>
+  <section id="home" class="screen" hidden>
+    <h1 id="hello"></h1>
+    <div class="stats"><div class="tile"><b id="sM">0</b><small>mates en común</small></div><div class="tile"><b id="sR">0</b><small>cebadas en la mesa</small></div></div>
+    <button type="button" class="main" data-go="discover">Buscar con quién matear</button>
+    <strong>Dónde juntarse</strong>
+    <div id="spots" style="display:contents"></div>
+    <small>Lugares ilustrativos.</small>
+  </section>
+  <section id="profile" class="screen" hidden>
+    <div class="avatar" id="av"></div><h1 id="pname" style="text-align:center"></h1><p class="s" id="pinfo" style="text-align:center"></p>
+    <strong>Logros</strong><div class="badges" id="badges"></div>
+    <button type="button" id="reset">Borrar mis datos</button>
+  </section>
   <section id="discover" class="screen" hidden>
     <div id="deck"></div>
     <div class="actions"><button type="button" id="no">Paso</button><button type="button" class="main" id="yes">Me tomo uno</button></div>
@@ -94,7 +131,7 @@ body{background:radial-gradient(circle at 50% 0,#1c3b29,#06100c 70%)}
     <form class="send" id="send"><input id="text" placeholder="Escribí un mensaje" autocomplete="off" maxlength="200"><button class="main">Enviar</button></form>
   </section>
 </main>
-<nav hidden><button type="button" data-go="discover">Descubrir</button><button type="button" data-go="round">En la mesa</button><button type="button" data-go="matches">Mis mates</button></nav>
+<nav hidden><button type="button" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Inicio</button><button type="button" data-go="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg>Descubrir</button><button type="button" data-go="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14v4a7 7 0 01-14 0zM12 9l5-6"/></svg>En la mesa</button><button type="button" data-go="matches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Mis mates</button><button type="button" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-8 15-8 16 0"/></svg>Perfil</button></nav>
 <div class="over" id="over" hidden><div class="big">¡Hay ronda!</div><p id="overText"></p><button type="button" class="main" id="goChat">Escribirle</button><button type="button" id="keep">Seguir mirando</button></div>
 </div>
 <script>
@@ -127,6 +164,33 @@ function party() {
 }
 const QUESTIONS = ['¿Cuál fue la mejor decisión que tomaste este año?', '¿Qué comida te lleva directo a la infancia?', 'Contá una anécdota que nadie de esta ronda conozca.', '¿Qué harías mañana si no tuvieras obligaciones?', '¿Qué canción ponés cuando necesitás levantarte?', 'Decile algo bueno a la persona de tu derecha.', '¿Qué lugar de Argentina te falta conocer?', '¿En qué cambiaste de opinión últimamente?', '¿Cuál es tu placer culposo?', '¿Qué te gustaría aprender en 2027?', '¿Quién te enseñó a cebar mate?', '¿Cuál fue tu peor primer trabajo o primera changa?'];
 let players = [], turn = -1, pending = [];
+const matchCount = () => Object.keys(data.chats).filter(k => !data.blocked.includes(+k)).length;
+const banner = (a, b, extra) => `<svg viewBox="0 0 360 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="140" fill="${a}"/>${extra}<rect width="360" height="140" fill="${b}" opacity=".25"/></svg>`;
+const tree = (x, y, r) => `<rect x="${x - 3}" y="${y}" width="6" height="${140 - y}" fill="#4a3320"/><circle cx="${x}" cy="${y}" r="${r}" fill="#3f7a3a"/><circle cx="${x - r / 2}" cy="${y + r / 3}" r="${r * .7}" fill="#4f8f45"/>`;
+const SPOTS = [
+  ['La plaza del barrio', 'Sombra y bancos', banner('#7fb3c8', '#000', '<circle cx="300" cy="30" r="20" fill="#ffd76a"/><rect y="105" width="360" height="35" fill="#5f8f3a"/>' + tree(70, 62, 34) + tree(250, 72, 28))],
+  ['La costanera', 'Para el atardecer', banner('#e9935f', '#000', '<circle cx="180" cy="80" r="34" fill="#ffd27a"/><rect y="82" width="360" height="58" fill="#2f5d77"/><path d="M40 100h70M220 112h90M130 124h60" stroke="#ffd27a" stroke-width="3" opacity=".6"/>')],
+  ['Un café tranquilo', 'Con gente alrededor', banner('#3a2a22', '#000', '<circle cx="70" cy="34" r="16" fill="#ffcf7a"/><circle cx="290" cy="34" r="16" fill="#ffcf7a"/><path d="M70 0v20M290 0v20" stroke="#000"/><rect y="104" width="360" height="36" fill="#6b4a32"/><path d="M160 76h44v18a22 18 0 01-44 0z" fill="#eee4d4"/>')]
+];
+function home() {
+  $('hello').textContent = `Hola, ${data.me.name}`;
+  $('sM').textContent = matchCount();
+  $('sR').textContent = data.pours || 0;
+  $('spots').replaceChildren(...SPOTS.map(([n, d, art]) => {
+    const c = el('div', 'plan'), t = el('span');
+    c.innerHTML = art;
+    t.append(el('strong', '', n), el('br'), el('small', '', d));
+    c.append(t);
+    return c;
+  }));
+}
+function profile() {
+  $('av').textContent = data.me.name[0].toUpperCase();
+  $('pname').textContent = data.me.name;
+  $('pinfo').textContent = `${data.me.zone} · ${data.me.mate}`;
+  const got = [['🧉', 'Primer match', matchCount() >= 1], ['🤝', 'Tres mates', matchCount() >= 3], ['🔥', 'Primera cebada', data.pours >= 1], ['🗣️', 'Diez cebadas', data.pours >= 10], ['👀', 'Curioso', data.seen.length >= 4], ['🏆', 'Ronda completa', data.seen.length >= PEOPLE.length]];
+  $('badges').replaceChildren(...got.map(([i, t, on]) => { const b = el('div', 'tile badge' + (on ? '' : ' off')); b.append(el('i', '', i), el('span', '', t)); return b; }));
+}
 const spot = (i, r) => { const a = (i / players.length) * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * r + '%', 50 + Math.sin(a) * r + '%']; };
 function table() {
   document.querySelectorAll('.seat').forEach(x => x.remove());
@@ -142,6 +206,7 @@ function table() {
 function pour() {
   if (players.length < 2) { $('question').textContent = 'Sumá al menos dos personas.'; return; }
   turn = (turn + 1) % players.length;
+  data.pours = (data.pours || 0) + 1; save();
   if (!pending.length) pending = [...QUESTIONS].sort(() => Math.random() - .5);
   $('question').textContent = `${players[turn]}: ${pending.pop()}`;
   $('pour').textContent = 'Pasar el mate';
@@ -150,10 +215,12 @@ function pour() {
 
 function go(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
-  document.querySelector('nav').hidden = id === 'join' || id === 'chat';
+  document.querySelector('nav').hidden = ['welcome', 'join', 'chat'].includes(id);
   for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.go === id);
   if (id === 'discover') deck();
   if (id === 'matches') list();
+  if (id === 'home') home();
+  if (id === 'profile') profile();
   if (id === 'round') { if (!players.length) players = [data.me.name]; table(); }
 }
 const next = () => PEOPLE.find(p => !data.seen.includes(p.id));
@@ -248,7 +315,7 @@ for (const place of ['En la plaza principal', 'En la costanera', 'En un café co
   $('places').append(b);
 }
 $('send').onsubmit = e => { e.preventDefault(); const t = $('text').value.trim(); if (!t) return; $('text').value = ''; message(t, 'Jaja, me copa. ¿Lo charlamos con un mate?'); };
-$('join').onsubmit = e => { e.preventDefault(); data.me = Object.fromEntries(new FormData(e.target)); save(); go('discover'); };
+$('join').onsubmit = e => { e.preventDefault(); data.me = Object.fromEntries(new FormData(e.target)); save(); go('home'); };
 $('yes').onclick = () => decide(true);
 $('no').onclick = () => decide(false);
 $('back').onclick = () => go('matches');
@@ -260,7 +327,12 @@ $('hero').innerHTML = $('token').innerHTML = mateSVG();
 $('pour').onclick = pour;
 $('addf').onsubmit = e => { e.preventDefault(); const n = $('addn').value.trim(); if (n && players.length < 8) players.push(n); $('addn').value = ''; table(); };
 $('wipe').onclick = () => { players = []; turn = -1; $('pour').textContent = 'Cebar'; $('question').textContent = 'Cuando estén todos, cebá el primero.'; table(); };
-go(data.me ? 'discover' : 'join');
+$('scene').innerHTML = banner('#163026', '#000', `<circle cx="280" cy="36" r="22" fill="#c6f04d" opacity=".9"/><rect y="104" width="360" height="36" fill="#24452f"/>${tree(40, 58, 30)}${tree(330, 72, 24)}<g transform="translate(120 14) scale(.92)">${mateSVG().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`).replace('xMidYMid slice', 'xMidYMid slice');
+$('start').onclick = () => go('join');
+for (const b of document.querySelectorAll('#home [data-go]')) b.onclick = () => go(b.dataset.go);
+$('reset').onclick = () => { data = { me: null, seen: [], chats: {}, blocked: [] }; save(); players = []; turn = -1; go('welcome'); };
+if ('serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+go(data.me ? 'home' : 'welcome');
 </script>
 </body>
 </html>
