@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ronda · Conocé gente con un mate de por medio</title>
+<title>Cebate · Conocé gente con un mate de por medio</title>
 <meta name="claude:search" content="Prototipo de una app para hacer amigos con un mate de por medio: se deslizan perfiles ficticios, se hace match, se chatea y se elige un lugar público para juntarse.">
 <meta name="theme-color" content="#10251a">
 <style>
@@ -61,7 +61,7 @@ body{background:radial-gradient(circle at 50% 0,#1c3b29,#06100c 70%)}
 </head>
 <body>
 <div id="app">
-<header><span class="logo">Ronda</span><span class="tag">Prototipo · perfiles ficticios</span></header>
+<header><span class="logo">Cebate</span><span class="tag">Prototipo · perfiles ficticios</span></header>
 <main>
   <form id="join" class="screen">
     <div class="hero float" id="hero"></div>
@@ -108,8 +108,8 @@ const PEOPLE = [
   ['Nacho', 29, 'Amargo', 'Cebo bien, lo juro. Hablo poco al principio.', ['Guitarra', 'Trekking'], '#b08a2e', false]
 ].map(([name, age, mate, bio, likes, color, likesYou], id) => ({ id, name, age, mate, bio, likes, color, likesYou }));
 let data = { me: null, seen: [], chats: {}, blocked: [] };
-try { data = JSON.parse(localStorage.getItem('ronda')) || data; } catch {}
-const save = () => { try { localStorage.setItem('ronda', JSON.stringify(data)); } catch {} };
+try { data = JSON.parse(localStorage.getItem('cebate')) || data; } catch {}
+const save = () => { try { localStorage.setItem('cebate', JSON.stringify(data)); } catch {} };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 let current = null;
 // Ilustraciones propias: no se usan fotos de personas.
