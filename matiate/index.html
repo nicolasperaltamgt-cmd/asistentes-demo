@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matiate · Conocé gente tomando mate</title>
+<meta name="claude:search" content="Prototipo de una app para hacer amigos con un mate de por medio: se deslizan perfiles ficticios, se hace match, se chatea y se elige un lugar público para juntarse.">
+<meta name="theme-color" content="#10251a">
+<style>
+:root{--bg:#10251a;--card:#f4efe2;--ink:#17301f;--y:#e2b93b;--g:#6f9c4c;--soft:#a9bfa9}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{background:#081510;color:#f4efe2;font:16px/1.45 system-ui,sans-serif;display:grid;place-items:center}
+#app{width:min(100%,420px);height:100%;max-height:860px;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);position:relative;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.logo{font:italic 700 1.6rem Georgia,serif;color:var(--y)}.tag{font-size:.7rem;color:var(--soft);border:1px solid #33513f;border-radius:20px;padding:3px 9px}
+main{flex:1;min-height:0;position:relative;padding:0 18px;display:flex;flex-direction:column}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:12px}
+h1{font:700 2rem/1.1 Georgia,serif}p.s{color:var(--soft)}
+label{font-size:.85rem;color:var(--soft);display:grid;gap:4px}
+input,select{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid #33513f;background:#0b1b13;color:inherit}
+.check{display:flex;gap:10px;align-items:flex-start}.check input{width:20px;height:20px;flex:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:30px;padding:12px 18px;background:#24412f;color:inherit}
+button.main{background:var(--y);color:var(--ink);font-weight:700}
+#deck{flex:1;position:relative;min-height:330px}
+.card{position:absolute;inset:0;background:var(--card);color:var(--ink);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;box-shadow:0 14px 30px #0008}
+.art{flex:1;min-height:130px;display:grid;place-items:center;font:700 5rem Georgia,serif;color:#fff9}
+.info{padding:16px 18px;display:grid;gap:8px}.info h2{font:700 1.6rem Georgia,serif}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pills span{background:#e4dcc5;border-radius:20px;padding:3px 10px;font-size:.8rem}
+.stamp{position:absolute;top:22px;left:22px;border:3px solid;border-radius:10px;padding:2px 12px;font-weight:800;opacity:0;background:var(--card)}
+.actions{display:flex;gap:12px;justify-content:center}.actions button{flex:1}
+nav{display:flex;border-top:1px solid #24412f}nav button{flex:1;border-radius:0;background:none;color:var(--soft)}nav button.on{color:var(--y)}
+.row{display:flex;gap:12px;align-items:center;text-align:left;border-radius:16px;width:100%}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none}
+#msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.m{max-width:80%;padding:9px 13px;border-radius:16px;background:#24412f}.m.me{align-self:flex-end;background:var(--y);color:var(--ink)}
+form.send{display:flex;gap:8px}
+.over{position:absolute;inset:0;background:#10251af5;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:30px;text-align:center}
+.big{font:italic 700 2.6rem Georgia,serif;color:var(--y)}
+small{color:var(--soft);font-size:.75rem}
+</style>
+</head>
+<body>
+<div id="app">
+<header><span class="logo">Matiate</span><span class="tag">Prototipo · perfiles ficticios</span></header>
+<main>
+  <form id="join" class="screen">
+    <h1>Un mate y ya hay tema de conversación.</h1>
+    <p class="s">Conocé gente de tu zona, sin vueltas y en lugares públicos.</p>
+    <label>Tu nombre<input name="name" required maxlength="20"></label>
+    <label>Tu barrio o ciudad<input name="zone" required maxlength="30"></label>
+    <label>Cómo tomás el mate<select name="mate"><option>Amargo</option><option>Dulce</option><option>Con yuyos</option><option>Tereré</option></select></label>
+    <label class="check"><input type="checkbox" required> Tengo 18 años o más y voy a juntarme en lugares públicos.</label>
+    <button class="main">Empezar a matear</button>
+    <small>Nada de lo que escribas sale de este dispositivo.</small>
+  </form>
+  <section id="discover" class="screen" hidden>
+    <div id="deck"></div>
+    <div class="actions"><button type="button" id="no">Paso</button><button type="button" class="main" id="yes">Me tomo uno</button></div>
+  </section>
+  <section id="matches" class="screen" hidden></section>
+  <section id="chat" class="screen" hidden>
+    <div class="actions"><button type="button" id="back">Volver</button><button type="button" id="block">Bloquear</button></div>
+    <h2 id="who"></h2>
+    <div id="msgs"></div>
+    <div class="pills" id="places"></div>
+    <form class="send" id="send"><input id="text" placeholder="Escribí un mensaje" autocomplete="off" maxlength="200"><button class="main">Enviar</button></form>
+  </section>
+</main>
+<nav hidden><button type="button" data-go="discover">Ronda</button><button type="button" data-go="matches">Mis mates</button></nav>
+<div class="over" id="over" hidden><div class="big">¡Hay ronda!</div><p id="overText"></p><button type="button" class="main" id="goChat">Escribirle</button><button type="button" id="keep">Seguir mirando</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const PEOPLE = [
+  ['Sofi', 24, 'Amargo', 'Estudio diseño. Llevo bizcochitos.', ['Música', 'Ferias'], '#c96f4a', true],
+  ['Tomás', 27, 'Dulce', 'Nuevo en el barrio, busco con quién salir a caminar.', ['Fútbol', 'Series'], '#4a7fc9', true],
+  ['Lu', 31, 'Con yuyos', 'Tengo huerta y opiniones sobre la yerba.', ['Plantas', 'Libros'], '#6f9c4c', false],
+  ['Mati', 22, 'Tereré', 'Mate en verano es tereré y no se discute.', ['Juegos', 'Bici'], '#8a5cc2', true],
+  ['Caro', 36, 'Amargo', 'Trabajo desde casa y necesito ver gente.', ['Cine', 'Perros'], '#c24a7a', true],
+  ['Nacho', 29, 'Amargo', 'Cebo bien, lo juro. Hablo poco al principio.', ['Guitarra', 'Trekking'], '#b08a2e', false]
+].map(([name, age, mate, bio, likes, color, likesYou], id) => ({ id, name, age, mate, bio, likes, color, likesYou }));
+let data = { me: null, seen: [], chats: {}, blocked: [] };
+try { data = JSON.parse(localStorage.getItem('matiate')) || data; } catch {}
+const save = () => { try { localStorage.setItem('matiate', JSON.stringify(data)); } catch {} };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+let current = null;
+
+function go(id) {
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  document.querySelector('nav').hidden = id === 'join' || id === 'chat';
+  for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.go === id);
+  if (id === 'discover') deck();
+  if (id === 'matches') list();
+}
+const next = () => PEOPLE.find(p => !data.seen.includes(p.id));
+function deck() {
+  const box = $('deck'), p = next();
+  box.replaceChildren();
+  $('yes').hidden = $('no').hidden = !p;
+  if (!p) {
+    const again = el('button', 'main', 'Volver a empezar');
+    again.onclick = () => { data.seen = []; data.chats = {}; data.blocked = []; save(); deck(); };
+    box.append(el('p', 's', 'No queda nadie más en tu zona de prueba. '), again);
+    return;
+  }
+  const card = el('article', 'card'), art = el('div', 'art', p.name[0]), info = el('div', 'info'), pills = el('div', 'pills'), stamp = el('div', 'stamp');
+  art.style.background = `radial-gradient(circle at 30% 25%,#fff6,transparent 45%),${p.color}`;
+  [p.mate, ...p.likes].forEach(t => pills.append(el('span', '', t)));
+  info.append(el('h2', '', `${p.name}, ${p.age}`), el('div', '', p.bio), pills);
+  if (p.mate === data.me.mate) info.append(el('strong', '', 'Toman el mate igual que vos'));
+  card.append(art, info, stamp);
+  box.append(card);
+  let x0 = null, dx = 0;
+  card.onpointerdown = e => { x0 = e.clientX; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; };
+  card.onpointermove = e => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 25}deg)`;
+    stamp.textContent = dx > 0 ? 'DALE' : 'PASO';
+    stamp.style.color = dx > 0 ? '#3f7a2a' : '#a8432c';
+    stamp.style.opacity = Math.min(1, Math.abs(dx) / 90);
+  };
+  card.onpointerup = card.onpointercancel = () => {
+    x0 = null;
+    if (Math.abs(dx) > 90) decide(dx > 0);
+    else { card.style.transition = '.25s'; card.style.transform = ''; stamp.style.opacity = 0; }
+    dx = 0;
+  };
+}
+let busy = false;
+function decide(like) {
+  const p = next(), card = $('deck').querySelector('.card');
+  if (!p || busy) return;
+  busy = true;
+  card.style.transition = '.3s';
+  card.style.transform = `translateX(${like ? 500 : -500}px) rotate(${like ? 20 : -20}deg)`;
+  setTimeout(() => {
+    busy = false;
+    data.seen.push(p.id);
+    if (like && p.likesYou) {
+      data.chats[p.id] = [[false, `¡Hola ${data.me.name}! ¿Sale un mate?`]];
+      current = p;
+      $('overText').textContent = `${p.name} también quiere tomar unos mates con vos.`;
+      $('over').hidden = false;
+    }
+    save(); deck();
+  }, 250);
+}
+function list() {
+  const box = $('matches');
+  box.replaceChildren(el('h1', '', 'Mis mates'));
+  const found = PEOPLE.filter(p => data.chats[p.id] && !data.blocked.includes(p.id));
+  if (!found.length) box.append(el('p', 's', 'Todavía no tenés rondas. Andá a mirar perfiles.'));
+  for (const p of found) {
+    const row = el('button', 'row'), dot = el('span', 'dot', p.name[0]), t = el('span');
+    dot.style.background = p.color;
+    t.append(el('strong', '', p.name), el('br'), el('small', '', data.chats[p.id].at(-1)[1]));
+    row.append(dot, t);
+    row.onclick = () => open(p);
+    box.append(row);
+  }
+}
+function paint() {
+  $('msgs').replaceChildren(...data.chats[current.id].map(([me, t]) => el('div', 'm' + (me ? ' me' : ''), t)));
+  $('msgs').scrollTop = 1e9;
+}
+function open(p) {
+  current = p;
+  $('who').textContent = `${p.name} · ${p.mate}`;
+  go('chat'); paint();
+}
+function message(text, answer) {
+  const p = current;
+  data.chats[p.id].push([true, text]); save(); paint();
+  setTimeout(() => { data.chats[p.id].push([false, answer]); save(); if (current === p) paint(); }, 700);
+}
+for (const place of ['En la plaza principal', 'En la costanera', 'En un café con gente']) {
+  const b = el('button', '', place);
+  b.type = 'button';
+  b.onclick = () => message(`¿Nos vemos ${place.toLowerCase()}, el sábado a las 17?`, '¡De una! Yo llevo el termo.');
+  $('places').append(b);
+}
+$('send').onsubmit = e => { e.preventDefault(); const t = $('text').value.trim(); if (!t) return; $('text').value = ''; message(t, 'Jaja, me copa. ¿Lo charlamos con un mate?'); };
+$('join').onsubmit = e => { e.preventDefault(); data.me = Object.fromEntries(new FormData(e.target)); save(); go('discover'); };
+$('yes').onclick = () => decide(true);
+$('no').onclick = () => decide(false);
+$('back').onclick = () => go('matches');
+$('block').onclick = () => { data.blocked.push(current.id); save(); go('matches'); };
+$('goChat').onclick = () => { $('over').hidden = true; open(current); };
+$('keep').onclick = () => { $('over').hidden = true; };
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => go(b.dataset.go);
+go(data.me ? 'discover' : 'join');
+</script>
+</body>
+</html>
