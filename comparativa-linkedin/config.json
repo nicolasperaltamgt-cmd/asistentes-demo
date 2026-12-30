@@ -1,0 +1,18 @@
+{
+  "mercadolibre": {
+    "archivo": "fuentes/mercadolibre.mp4",
+    "escenas": [],
+    "titulo": "Mercado Libre",
+    "campana": "«Entregas con magia» · Navidad 2026",
+    "etiqueta": "100% IA",
+    "creditos": ["Agencia: GUT Buenos Aires", "Producción: Piedra Systems · Dirección: Tomás García"]
+  },
+  "cocacola": {
+    "archivo": "fuentes/cocacola.mp4",
+    "escenas": [],
+    "titulo": "Coca-Cola",
+    "campana": "«Enjoy Joy» · Navidad 2026",
+    "etiqueta": "Sin IA generativa",
+    "creditos": ["Agencia: WPP Open X, liderada por Ogilvy", "Producción: Mayan Productions · Dirección: Paul Dektor"]
+  }
+}

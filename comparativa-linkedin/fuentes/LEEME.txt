@@ -1,0 +1,4 @@
+Copiar acá los originales autorizados:
+  mercadolibre.mp4  -> "Entregas con magia" (Navidad 2026)
+  cocacola.mp4      -> "Enjoy Joy" (Holiday 2026)
+No se versionan en git.
