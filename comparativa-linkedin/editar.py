@@ -17,8 +17,10 @@ FONDO, TINTA, GRIS = "0xF5F2EC", "0x141414", "0x6B675F"
 BLOQUE, LUFS = 15.0, -16.0
 VH, VY = 608, 371            # ventana 16:9 a todo el ancho
 BOLD, REG = BASE / "fonts/titulo.otf", BASE / "fonts/texto.otf"
+BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+A709 = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"
 ENC = ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
-       "-r", str(FPS), "-video_track_timescale", "15360",
+       "-r", str(FPS), "-video_track_timescale", "15360", *BT709,
        "-c:a", "pcm_s16le", "-ar", str(SR), "-ac", "2"]
 
 
@@ -96,7 +98,7 @@ def ganancia(wav):
 
 
 def placa(vf, dur, out):
-    ff("-f", "lavfi", "-i", f"color={FONDO}:s={W}x{H}:r={FPS}:d={dur}",
+    ff("-f", "lavfi", "-i", f"color={FONDO}:s={W}x{H}:r={FPS}:d={dur},format=gbrp,{A709}",
        "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=stereo", "-vf", ",".join(vf),
        "-t", dur, *ENC, out)
 
@@ -111,7 +113,8 @@ def bloque(c, t, tmp, out):
     for i, (ini, d) in enumerate(esc_):
         ins += ["-ss", ini, "-t", d, "-i", src]
         fc.append(f"[{i}:v:0]fps={FPS},scale={W}:{VH}:force_original_aspect_ratio=decrease:"
-                  f"flags=lanczos,pad={W}:{VH}:(ow-iw)/2:(oh-ih)/2:color={FONDO},setsar=1,"
+                  f"flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,"
+                  f"setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv,pad={W}:{VH}:(ow-iw)/2:(oh-ih)/2:color={FONDO},setsar=1,"
                   f"tpad=stop_mode=clone:stop_duration=1,trim=duration={d},setpts=PTS-STARTPTS[v{i}]")
         a = f"[{i}:a:0]" if audio else f"anullsrc=r={SR}:cl=stereo,"
         fc.append(f"{a}aresample={SR},aformat=channel_layouts=stereo,apad,atrim=duration={d},"
@@ -170,7 +173,7 @@ def main():
         lista.write_text("".join(f"file '{x.as_posix()}'\n" for x in p))
         mp4 = sal / "comparativa_linkedin.mp4"
         ff("-f", "concat", "-safe", 0, "-i", lista, "-c:v", "libx264", "-preset", "slow",
-           "-crf", 18, "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", FPS,
+           "-crf", 18, "-profile:v", "high", "-pix_fmt", "yuv420p", *BT709, "-r", FPS,
            "-c:a", "aac", "-b:a", "192k", "-t", 36, "-movflags", "+faststart", mp4)
         dur, _ = probe(mp4)
         print(f"OK {mp4} ({dur:.2f}s)")

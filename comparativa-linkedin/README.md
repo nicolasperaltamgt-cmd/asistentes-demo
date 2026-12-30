@@ -1,6 +1,6 @@
 # Comparativa navideña 2026: Mercado Libre / Coca-Cola
 
-Video 1080×1350, 36 s. Falta incorporar los dos comerciales originales con autorización de uso.
+Video 1080×1350, 36 s. Los comerciales no se incluyen en el repositorio: hay que contar con autorización de uso.
 
 ## Uso
 
@@ -27,7 +27,7 @@ El audio es el original de cada escena. Solo se ajusta el volumen general para e
 | Coca-Cola «Enjoy Joy» | Segunda pieza del comunicado | Oficial | https://www.youtube.com/watch?v=AeMsuO793Q0 |
 | Mercado Libre «Entregas con magia» | Video de la ficha técnica | Adlatina (Oxobox) | https://main.oxobox.net/EwIscobL/player/ |
 | Mercado Libre «Entregas con magia» | 1:00 | PortalPublicitario (no oficial) | https://www.youtube.com/watch?v=Y0s_9HgC6WU |
-| Mercado Libre, Navidad | 0:16, sin confirmar que sea esta campaña | Oficial | https://www.youtube.com/watch?v=5GuwN60h9ZA |
+| Mercado Libre «Entregas con magia» | :15, verificada por contenido | Oficial | https://www.youtube.com/watch?v=5GuwN60h9ZA |
 | Mercado Livre, Navidad | 1:00, título en portugués, sin confirmar que sea esta campaña | Oficial Brasil | https://www.youtube.com/watch?v=cuZH4iCoM5o |
 
 ## Fuentes

@@ -1,7 +1,7 @@
 {
   "mercadolibre": {
     "archivo": "fuentes/mercadolibre.mp4",
-    "escenas": [],
+    "escenas": [[0, 15]],
     "titulo": "Mercado Libre",
     "campana": "«Entregas con magia» · Navidad 2026",
     "etiqueta": "100% IA",
@@ -9,7 +9,7 @@
   },
   "cocacola": {
     "archivo": "fuentes/cocacola.mp4",
-    "escenas": [],
+    "escenas": [[0, 4.6], [13.3, 4.6], [24.0, 5.8]],
     "titulo": "Coca-Cola",
     "campana": "«Enjoy Joy» · Navidad 2026",
     "etiqueta": "Sin IA generativa",
