@@ -1,0 +1,14 @@
+{
+  "name": "propaladora",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sistema operativo interno de la agencia Propaladora",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning servidor/servidor.js",
+    "test": "node --disable-warning=ExperimentalWarning --test pruebas/*.test.js",
+    "avatares": "node equipo/avatares.js",
+    "construir": "node comercial/construir.js"
+  }
+}

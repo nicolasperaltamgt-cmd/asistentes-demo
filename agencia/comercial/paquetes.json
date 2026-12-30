@@ -1,0 +1,32 @@
+{
+  "vigencia": "2026-12",
+  "moneda": "ARS",
+  "aclaracion": "Valores mensuales. La pauta se paga aparte y directo a cada plataforma, a nombre del cliente.",
+  "entrada": {
+    "id": "diagnostico", "nombre": "Diagnóstico y plan", "precio": 90000, "periodo": "pago único",
+    "bajada": "Miramos tu comunicación, la de tu competencia y tu zona. En una semana tenés un plan de 90 días para usar con nosotros o por tu cuenta.",
+    "incluye": ["Revisión de redes, web y ficha de Google", "Análisis de tres competidores", "Plan de 90 días con prioridades", "Se descuenta del primer mes si seguís"]
+  },
+  "abonos": [
+    {
+      "id": "esquina", "nombre": "Esquina", "precio": 290000, "periodo": "por mes",
+      "bajada": "Para tener las redes al día sin que te coman la semana.",
+      "incluye": ["Una red principal, con réplica en otra", "8 piezas por mes", "2 reels animados", "Textos y calendario", "Informe mensual"]
+    },
+    {
+      "id": "avenida", "nombre": "Avenida", "precio": 490000, "periodo": "por mes", "destacado": true,
+      "bajada": "Para que las redes traigan consultas, no sólo me gusta.",
+      "incluye": ["Dos redes", "12 piezas por mes", "4 reels", "Una campaña de pauta activa, con ajustes semanales", "Concepto creativo por trimestre", "Informe quincenal"]
+    },
+    {
+      "id": "centro", "nombre": "Centro", "precio": 850000, "periodo": "por mes",
+      "bajada": "Para lanzar, abrir otro local o salir a competir en serio.",
+      "incluye": ["Hasta tres redes", "20 piezas por mes", "8 reels", "Hasta tres campañas de pauta", "Investigación de mercado trimestral", "Reunión semanal", "Informe semanal"]
+    }
+  ],
+  "puntuales": [
+    { "nombre": "Campaña de lanzamiento", "precio": 380000, "detalle": "Concepto, 6 piezas, 2 reels, textos y campaña lista para pautar" },
+    { "nombre": "Identidad visual", "precio": 320000, "detalle": "Logo, paleta, tipografías, plantillas y manual corto" },
+    { "nombre": "Pack de 4 reels", "precio": 160000, "detalle": "Guion, animación o edición, y textos" }
+  ]
+}

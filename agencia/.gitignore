@@ -1,0 +1,5 @@
+# Datos privados: clientes, trabajos, costos y contraseñas nunca van al repositorio
+datos/
+datos-prueba*/
+interno/
+.env
